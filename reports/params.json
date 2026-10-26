@@ -1,0 +1,12 @@
+{
+  "elo": {
+    "k": 15.0,
+    "home_advantage": 20.0,
+    "season_regression": 0.25
+  },
+  "dixon_coles": {
+    "xi": 0.002,
+    "ridge": 10.0
+  },
+  "tuned_on_season": 2023
+}

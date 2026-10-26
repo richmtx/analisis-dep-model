@@ -1,0 +1,11 @@
+# Entorno y secretos
+.venv/
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+
+# Resultados grandes (el reporte .md y los parámetros sí se versionan)
+reports/*.csv
+reports/*.parquet
