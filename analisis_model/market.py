@@ -37,21 +37,76 @@ def season_label(year: int) -> str:
     return f"{year}/{year + 1}"
 
 
-def load_team_map(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) -> dict[str, int]:
-    """{nombre en el CSV: teams.id}. Si se pasa `db_teams` (id, name), verifica
-    que cada id exista y tenga el nombre anotado en el mapa."""
-    tm = pd.read_csv(path, encoding="utf-8")
-    if tm["csv_name"].duplicated().any() or tm["db_team_id"].duplicated().any():
+HISTORICAL_ID_MIN = 900_000
+
+
+def load_team_table(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) -> pd.DataFrame:
+    """data/team_map.csv completo y validado.
+
+    - historical = 0: equipo de MySQL; db_team_id es teams.id.
+    - historical = 1: equipo que ya no está en Liga MX (Chiapas, Veracruz…). Tiene
+      un id propio ≥ 900000 que no existe en MySQL y nunca se fusiona con el
+      equipo que heredó su lugar.
+    - csv_seasons (opcional, separadas por «;»): el renglón solo vale en esas
+      temporadas del CSV y tiene prioridad sobre el renglón sin temporadas del
+      mismo nombre. Así «Atl. San Luis» de 2012/2013 (San Luis FC, desaparecido
+      en 2013) no se confunde con el Atlético San Luis actual.
+
+    Si se pasa `db_teams` (id, name), verifica que cada equipo de MySQL exista con
+    el nombre anotado y que ningún id histórico exista en MySQL."""
+    tm = pd.read_csv(path, encoding="utf-8", dtype={"csv_seasons": str})
+    if "historical" not in tm:
+        tm["historical"] = 0
+    if "csv_seasons" not in tm:
+        tm["csv_seasons"] = ""
+    tm["historical"] = tm["historical"].fillna(0).astype(int)
+    tm["csv_seasons"] = tm["csv_seasons"].fillna("").str.strip()
+    tm["db_team_id"] = tm["db_team_id"].astype(int)
+    if tm.duplicated(["csv_name", "csv_seasons"]).any() or tm["db_team_id"].duplicated().any():
         raise ValueError(f"{path} tiene nombres o ids repetidos.")
+    hist, cur = tm[tm["historical"] == 1], tm[tm["historical"] == 0]
+    if (hist["db_team_id"] < HISTORICAL_ID_MIN).any() or (cur["db_team_id"] >= HISTORICAL_ID_MIN).any():
+        raise ValueError(f"{path}: los ids históricos deben ser ≥ {HISTORICAL_ID_MIN} y los de MySQL menores.")
     if db_teams is not None:
-        chk = tm.merge(db_teams, left_on="db_team_id", right_on="id", how="left")
+        chk = cur.merge(db_teams, left_on="db_team_id", right_on="id", how="left")
         bad = chk[chk["name"] != chk["db_name"]]
         if len(bad):
             raise ValueError(
                 f"{path} no coincide con la tabla teams:\n"
                 + bad[["csv_name", "db_team_id", "db_name", "name"]].to_string(index=False)
             )
+        clash = hist[hist["db_team_id"].isin(db_teams["id"])]
+        if len(clash):
+            raise ValueError(f"{path}: ids históricos que ya existen en MySQL: {clash['db_team_id'].tolist()}")
+    return tm.reset_index(drop=True)
+
+
+def load_team_map(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) -> dict[str, int]:
+    """{nombre en el CSV: id} con los renglones sin restricción de temporada
+    (los que valen para las temporadas actuales). Valida igual que load_team_table."""
+    tm = load_team_table(path, db_teams)
+    tm = tm[tm["csv_seasons"] == ""]
     return dict(zip(tm["csv_name"], tm["db_team_id"].astype(int)))
+
+
+def map_teams_by_season(odds: pd.DataFrame, table: pd.DataFrame) -> tuple[pd.DataFrame, list[str]]:
+    """Como map_teams, pero respetando csv_seasons: un renglón con temporadas
+    gana sobre el general en esas temporadas."""
+    general = table[table["csv_seasons"] == ""]
+    gmap = dict(zip(general["csv_name"], general["db_team_id"]))
+    smap = {}
+    for r in table[table["csv_seasons"] != ""].itertuples():
+        for s in r.csv_seasons.split(";"):
+            smap[(r.csv_name, s.strip())] = r.db_team_id
+
+    def ids(col):
+        return pd.Series(
+            [smap.get((n, s), gmap.get(n)) for n, s in zip(odds[col], odds["Season"])], index=odds.index, dtype="float"
+        )
+
+    out = odds.assign(home_id=ids("Home"), away_id=ids("Away"))
+    missing = sorted(set(odds.loc[out["home_id"].isna(), "Home"]) | set(odds.loc[out["away_id"].isna(), "Away"]))
+    return out, missing
 
 
 def map_teams(odds: pd.DataFrame, team_map: dict[str, int]) -> tuple[pd.DataFrame, list[str]]:
@@ -79,6 +134,25 @@ def nearest_by_date(cand: pd.DataFrame, date, date_col: str):
     gap = (cand[date_col] - pd.Timestamp(date)).abs()
     gap = gap[gap <= DATE_TOLERANCE]
     return None if gap.empty else gap.idxmin()
+
+
+def pinnacle_for(pred: pd.DataFrame, odds: pd.DataFrame, index: "MarketIndex") -> pd.DataFrame:
+    """Pinnacle al cierre sin margen para cada renglón de `pred` (fixture_id,
+    home_id, away_id, date). Partidos del CSV (fixture_id < 0): las cuotas de su
+    propio renglón. Partidos de MySQL: index.lookup (local, visitante, ±1 día).
+    NaN si no hay cuotas."""
+    out = np.full((len(pred), 3), np.nan)
+    cols = list(PINNACLE_CLOSING)
+    for j, r in enumerate(pred[["fixture_id", "home_id", "away_id", "date"]].itertuples(index=False)):
+        if r.fixture_id < 0:
+            q = odds.loc[-1 - int(r.fixture_id), cols].to_numpy(float)
+            if not np.isnan(q).any():
+                out[j] = remove_margin(q[None, :])[0][0]
+        else:
+            m = index.lookup(r.home_id, r.away_id, r.date)
+            if m is not None:
+                out[j] = (m["home"], m["draw"], m["away"])
+    return pd.DataFrame(out, columns=["p_home", "p_draw", "p_away"], index=pred.index)
 
 
 class MarketIndex:

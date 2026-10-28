@@ -2,8 +2,18 @@
 
 Solo escucha en 127.0.0.1 (ver serve.py) y solo lee MySQL. Cada predicción se
 hace con modelos ajustados únicamente con partidos de días anteriores al del
-partido (evaluation.fit_as_of, la misma regla de run_backtest.py) y con los
+partido (evaluation.fit_as_of, la misma regla de run_evaluation.py) y con los
 parámetros de reports/params.json.
+
+Versión de los parámetros (reports/params.json):
+- Versión 1 (la vigente): historial solo de MySQL, Elo y Dixon-Coles como antes.
+- Versión 2 (reports/params-v2.json, elegida por run_evaluation.py): historial
+  MySQL + data/MEX.csv de las temporadas anteriores (history.HistoryLoader; el
+  CSV nunca aporta partidos de temporadas que ya están en MySQL) y la respuesta
+  trae además `main`, el modelo principal (ensamble de Elo y Dixon-Coles). Se
+  activa copiando params-v2.json a params.json. No se activó porque perdió contra
+  la versión 1 en la prueba final de 2024 (reports/mejoras.md).
+En ambas, `elo`, `dixon_coles` y `market` tienen la misma forma.
 
 Los modelos ajustados se guardan en memoria por fecha de corte: pedir varios
 partidos del mismo día ajusta Elo y Dixon-Coles una sola vez. La clave incluye
@@ -24,10 +34,12 @@ from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 from sqlalchemy import text
 
+from .combine import main_probabilities
 from .config import MIN_TEAM_MATCHES, PARAMS_FILE, model_version
 from .data import LIGA_MX_API_ID, history_before, load_fixtures, load_matches, load_teams
 from .db import get_engine
 from .evaluation import fit_as_of
+from .history import HistoryLoader, add_phase_from_round
 from .market import ODDS_FILE, TEAM_MAP_FILE, MarketIndex, load_odds, load_team_map
 from .models import DixonColesModel, EloModel
 
@@ -44,6 +56,7 @@ class FittedDay:
     elo: EloModel
     dc: DixonColesModel
     n_history: int
+    n_csv: int
     last_history_date: pd.Timestamp | None
     team_matches: dict[int, int]
     seconds: float
@@ -62,13 +75,19 @@ class Predictor:
         self,
         params: dict,
         market: MarketIndex | None,
-        matches_loader: Callable[[], pd.DataFrame] = load_matches,
+        matches_loader: Callable[[], pd.DataFrame] | None = None,
         fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
         cache_size: int = CACHE_SIZE,
     ):
+        """`matches_loader` devuelve el historial (columnas de load_matches más
+        `playoff` y `source`). Por defecto: solo MySQL con parámetros versión 1,
+        MySQL + MEX.csv con versión 2."""
         self.params = params
         self.version = model_version(params)
         self.market = market
+        self.main = params.get("main") if params.get("version") == 2 else None
+        if matches_loader is None:
+            matches_loader = HistoryLoader() if self.main is not None else mysql_only_loader
         self.matches_loader = matches_loader
         self.fixtures_loader = fixtures_loader
         self.cache_size = cache_size
@@ -94,6 +113,7 @@ class Predictor:
                 elo=elo,
                 dc=dc,
                 n_history=len(history),
+                n_csv=int((history["source"] == "csv").sum()) if "source" in history else 0,
                 last_history_date=history["date"].max() if len(history) else None,
                 team_matches={int(k): int(v) for k, v in counts.items()},
                 seconds=time.perf_counter() - t0,
@@ -107,6 +127,8 @@ class Predictor:
     def predict(self, api_fixture_ids: list[int]) -> dict:
         ids = list(dict.fromkeys(int(i) for i in api_fixture_ids))  # sin repetidos, en el mismo orden
         fixtures = self.fixtures_loader(ids)
+        if len(fixtures):
+            fixtures = add_phase_from_round(fixtures)
         found = {int(r.api_fixture_id): r for r in fixtures.itertuples()} if len(fixtures) else {}
         matches = self.matches_loader()
         predictions, errors = [], []
@@ -149,10 +171,11 @@ class Predictor:
 
     def _prediction(self, f, day: FittedDay) -> dict:
         home_id, away_id = int(f.home_id), int(f.away_id)
-        e = day.elo.predict(home_id, away_id)
-        d = day.dc.predict(home_id, away_id, top_scores=TOP_SCORES)
+        playoff = bool(f.playoff)
+        e = day.elo.predict(home_id, away_id, playoff=playoff)
+        d = day.dc.predict(home_id, away_id, top_scores=TOP_SCORES, playoff=playoff)
         market = self.market.lookup(home_id, away_id, f.date) if self.market is not None else None
-        return {
+        out = {
             "fixture_id": int(f.api_fixture_id),
             "kickoff_at": pd.Timestamp(f.kickoff_utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             "status": f.status,
@@ -163,6 +186,7 @@ class Predictor:
                 "cutoff_date": pd.Timestamp(f.date).strftime("%Y-%m-%d"),
                 "matches": day.n_history,
                 "last_match_date": day.last_history_date.strftime("%Y-%m-%d") if day.last_history_date is not None else None,
+                "csv_matches": day.n_csv,  # nuevo: cuántos partidos del historial vienen de MEX.csv
             },
             "elo": {"home": e["p_home"], "draw": e["p_draw"], "away": e["p_away"]},
             "dixon_coles": {
@@ -177,6 +201,23 @@ class Predictor:
             "market": market,
             "intervals": None,
         }
+        if self.main is not None:
+            # nuevo y opcional: modelo principal (ensamble de Elo y Dixon-Coles)
+            out["main"] = {
+                "model": self.main["model"],
+                **main_probabilities(e, d, self.main),
+                "weight_elo": self.main["weight_elo"],
+                "calibrated": bool(self.main.get("calibration")),
+                "playoff": playoff,
+            }
+        return out
+
+
+def mysql_only_loader() -> pd.DataFrame:
+    """Historial de la versión 1: solo MySQL (con `playoff` y `source`)."""
+    m = add_phase_from_round(load_matches())
+    m["source"] = "mysql"
+    return m
 
 
 def _error(fid: int, code: str, message: str) -> dict:
@@ -228,7 +269,7 @@ class PredictionRequest(BaseModel):
 
 
 def create_app(
-    matches_loader: Callable[[], pd.DataFrame] = load_matches,
+    matches_loader: Callable[[], pd.DataFrame] | None = None,
     fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
     team_map_path=TEAM_MAP_FILE,
 ) -> FastAPI:
@@ -265,8 +306,10 @@ def create_app(
                 "loaded": params is not None,
                 "file": "reports/params.json",
                 "tuned_on_season": params.get("tuned_on_season") if params else None,
+                "tuned_on_seasons": params.get("tuned_on_seasons") if params else None,
             },
             "model_version": model_version(params) if params else None,
+            "main_model": params.get("main") if params and params.get("version") == 2 else None,
             "market": request.app.state.market_status,
         }
 

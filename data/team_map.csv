@@ -1,19 +1,27 @@
-csv_name,db_team_id,db_name
-Atl. San Luis,7,Atletico San Luis
-Atlas,6,Atlas
-Club America,8,Club America
-Club Leon,16,Leon
-Club Tijuana,4,Club Tijuana
-Cruz Azul,13,Cruz Azul
-Guadalajara Chivas,9,Guadalajara Chivas
-Juarez,5,FC Juarez
-Mazatlan FC,14,Mazatlán
-Monterrey,18,Monterrey
-Necaxa,12,Necaxa
-Pachuca,17,CF Pachuca
-Puebla,1,Puebla
-Queretaro,3,Club Queretaro
-Santos Laguna,2,Santos Laguna
-Tigres UANL,11,Tigres UANL
-Toluca,10,Toluca
-UNAM Pumas,15,U.N.A.M. - Pumas
+csv_name,db_team_id,db_name,historical,csv_seasons
+Atl. San Luis,7,Atletico San Luis,0,
+Atlas,6,Atlas,0,
+Club America,8,Club America,0,
+Club Leon,16,Leon,0,
+Club Tijuana,4,Club Tijuana,0,
+Cruz Azul,13,Cruz Azul,0,
+Guadalajara Chivas,9,Guadalajara Chivas,0,
+Juarez,5,FC Juarez,0,
+Mazatlan FC,14,Mazatlán,0,
+Monterrey,18,Monterrey,0,
+Necaxa,12,Necaxa,0,
+Pachuca,17,CF Pachuca,0,
+Puebla,1,Puebla,0,
+Queretaro,3,Club Queretaro,0,
+Santos Laguna,2,Santos Laguna,0,
+Tigres UANL,11,Tigres UANL,0,
+Toluca,10,Toluca,0,
+UNAM Pumas,15,U.N.A.M. - Pumas,0,
+Chiapas,900001,Chiapas (histórico),1,
+Monarcas,900002,Monarcas Morelia (histórico),1,
+Veracruz,900003,Veracruz (histórico),1,
+Lobos BUAP,900004,Lobos BUAP (histórico),1,
+Dorados de Sinaloa,900005,Dorados de Sinaloa (histórico),1,
+Leones Negros,900006,Leones Negros (histórico),1,
+Atlante,900007,Atlante (histórico),1,
+Atl. San Luis,900008,San Luis FC (histórico),1,2012/2013

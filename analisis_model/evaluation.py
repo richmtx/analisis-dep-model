@@ -30,7 +30,8 @@ def walk_forward(matches: pd.DataFrame, model, season: int) -> pd.DataFrame:
     for date, day in target.groupby("date", sort=True):
         model, history = fit_as_of(model, matches, date, season)
         for m in day.itertuples():
-            p = model.predict(m.home_id, m.away_id)
+            playoff = bool(getattr(m, "playoff", False))
+            p = model.predict(m.home_id, m.away_id, playoff=playoff)
             rows.append(
                 {
                     "fixture_id": m.fixture_id,
@@ -41,6 +42,8 @@ def walk_forward(matches: pd.DataFrame, model, season: int) -> pd.DataFrame:
                     "home_goals": m.home_goals,
                     "away_goals": m.away_goals,
                     "result": m.result,
+                    "playoff": playoff,
+                    "source": getattr(m, "source", "mysql"),
                     "n_history": len(history),
                     **{k: v for k, v in p.items() if k != "top_scores"},
                 }

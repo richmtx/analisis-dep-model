@@ -9,7 +9,8 @@
    probabilidades sin margen (1/cuota normalizado para que sumen 1).
 4. Compara Base, Elo, Dixon-Coles y los dos mercados sobre los mismos partidos,
    usando las predicciones que ya generó run_backtest.py
-   (reports/predictions-2024.csv). No reentrena nada.
+   (reports/predictions-2024-v1.csv, modelos de la versión 1). No reentrena nada.
+   Los modelos nuevos contra Pinnacle están en run_evaluation.py (reports/mejoras.md).
 
 Uso:  python compare_market.py [--bootstrap 10000] [--seed 2024]
 Salida: reports/market-2024.md y reports/market-2024-matches.csv
@@ -35,7 +36,7 @@ from analisis_model.market import (
 )
 
 REPORTS = PROJECT_ROOT / "reports"
-PRED_FILE = REPORTS / "predictions-2024.csv"
+PRED_FILE = REPORTS / "predictions-2024-v1.csv"
 OUT_MD = REPORTS / "market-2024.md"
 OUT_CSV = REPORTS / "market-2024-matches.csv"
 
@@ -311,13 +312,13 @@ def build_report(csv, db, pairs, un_csv, un_db, bad_goals, no_pred, ok, comp, so
     L.append("  Es decir, las horas del CSV están en hora del Reino Unido (UTC+1 en horario de verano británico, "
              "UTC+0 en invierno). Por eso la fecha del CSV suele ser el día siguiente a la fecha local de México en los "
              "partidos nocturnos, y el emparejamiento usa una tolerancia de ±1 día.")
-    L.append("- **Equipos**: `data/team_map.csv` traduce explícitamente los 18 nombres del CSV a `teams.id` de MySQL. "
+    L.append("- **Equipos**: `data/team_map.csv` traduce explícitamente los 18 nombres del CSV de esta temporada a `teams.id` de MySQL. "
              "El script se detiene si aparece un nombre que no esté en el mapa o si el id y el nombre no coinciden con "
              "la tabla `teams`.")
     L.append(f"- **Regla**: mismo local, mismo visitante y |fecha CSV − fecha local de México| ≤ 1 día; cada partido de "
              "MySQL se usa una sola vez. Después se verifica que los goles (tiempo regular) coincidan.")
-    L.append(f"- **Predicciones de los modelos**: `reports/predictions-2024.csv` tal como lo generó `run_backtest.py` "
-             "(walk-forward con los parámetros de `reports/params.json`). No se reentrenó nada.\n")
+    L.append(f"- **Predicciones de los modelos**: `reports/predictions-2024-v1.csv` tal como lo generó `run_backtest.py` "
+             "(walk-forward con los parámetros de `reports/params-v1.json`). No se reentrenó nada.\n")
 
     L.append("### Partidos sin pareja o con goles distintos\n")
     if len(un_csv) == 0 and len(un_db) == 0 and len(bad_goals) == 0 and len(no_pred) == 0:

@@ -1,0 +1,33 @@
+{
+  "version": 2,
+  "elo": {
+    "k": 3.0,
+    "season_regression": 0.0,
+    "newcomer_offset": 50.0,
+    "home_advantage": 50.0,
+    "team_home_k": 2.0,
+    "team_home_regression": 0.0,
+    "use_phase": true
+  },
+  "dixon_coles": {
+    "xi": 0.0015,
+    "ridge": 10.0,
+    "newcomer_prior": 0.1,
+    "team_home_ridge": 100.0,
+    "use_phase": true
+  },
+  "main": {
+    "model": "ensemble",
+    "weight_elo": 0.45,
+    "calibration": null
+  },
+  "history": {
+    "csv": "data/MEX.csv",
+    "first_season": 2012
+  },
+  "tuned_on_seasons": [
+    2016,
+    2023
+  ],
+  "model_version": "v2-ens0.45_elo-k3-ha50-r0-n50-th2x0-ph_dc-xi0.0015-l10-n0.1-th100-ph_h2012_s2016-2023"
+}

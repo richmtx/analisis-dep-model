@@ -1,4 +1,9 @@
-"""Evaluación walk-forward de los tres modelos.
+"""Evaluación walk-forward de los tres modelos · VERSIÓN 1 (solo MySQL).
+
+Es el procedimiento original y se conserva para reproducir reports/backtest-2024.md.
+La evaluación vigente (historial con MEX.csv, temporadas 2016–2023, modelo
+principal) es run_evaluation.py. Este script lee y escribe reports/params-v1.json
+y reports/predictions-2024-v1.csv; nunca toca reports/params.json.
 
 1. Temporada 2022: solo historial inicial.
 2. Temporada 2023: walk-forward para elegir los parámetros de Elo y Dixon-Coles
@@ -16,7 +21,7 @@ import time
 import numpy as np
 import pandas as pd
 
-from analisis_model.config import DC_GRID, DEFAULT_PARAMS, ELO_GRID, PARAMS_FILE
+from analisis_model.config import DC_GRID, DEFAULT_PARAMS, ELO_GRID, PARAMS_V1_FILE as PARAMS_FILE
 from analisis_model.data import load_matches
 from analisis_model.evaluation import (
     calibration_table,
@@ -61,7 +66,7 @@ def binary_logloss(p: np.ndarray, y: np.ndarray) -> float:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--sin-busqueda", action="store_true", help="no busca parámetros; usa reports/params.json o los de config.py")
+    ap.add_argument("--sin-busqueda", action="store_true", help="no busca parámetros; usa reports/params-v1.json o los de config.py")
     args = ap.parse_args()
     t0 = time.time()
     REPORTS.mkdir(exist_ok=True)
@@ -103,7 +108,7 @@ def main() -> None:
         preds[name] = walk_forward(matches, model, TEST_SEASON)
 
     all_pred = pd.concat([p.assign(model=n) for n, p in preds.items()], ignore_index=True)
-    all_pred.to_csv(REPORTS / f"predictions-{TEST_SEASON}.csv", index=False)
+    all_pred.to_csv(REPORTS / f"predictions-{TEST_SEASON}-v1.csv", index=False)
 
     # ---- 3. reporte ----------------------------------------------------------------
     report = build_report(matches, preds, params, elo_grid_res, dc_grid_res)
@@ -111,7 +116,7 @@ def main() -> None:
     out.write_text(report, encoding="utf-8")
     print()
     print(summary_table(preds).to_string(index=False))
-    print(f"\nReporte: {out}\nPredicciones: {REPORTS / f'predictions-{TEST_SEASON}.csv'}")
+    print(f"\nReporte: {out}\nPredicciones: {REPORTS / f'predictions-{TEST_SEASON}-v1.csv'}")
     print(f"Tiempo total: {time.time() - t0:.0f} s")
 
 
@@ -382,7 +387,7 @@ def build_report(matches, preds, params, elo_grid_res, dc_grid_res) -> str:
         L.append(md_table(dc_grid_res.head(5).drop(columns=["n"])))
         L.append("")
     L.append(
-        f"Las predicciones partido por partido están en `reports/predictions-{TEST_SEASON}.csv` (no se versiona).\n"
+        f"Las predicciones partido por partido están en `reports/predictions-{TEST_SEASON}-v1.csv` (no se versiona).\n"
     )
     return "\n".join(L)
 

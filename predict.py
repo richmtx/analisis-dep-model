@@ -1,6 +1,8 @@
-"""Predice un partido con el modelo Dixon-Coles.
+"""Predice un partido con el modelo Dixon-Coles (y el modelo principal).
 
-El modelo se ajusta solo con partidos jugados ANTES de la fecha indicada.
+El modelo se ajusta solo con partidos jugados ANTES de la fecha indicada, con
+el mismo historial que el servicio: solo MySQL con reports/params.json versión 1,
+MySQL + data/MEX.csv con versión 2.
 Los equipos se indican por id (tabla teams) o por nombre; el nombre no
 distingue mayúsculas ni acentos y basta un fragmento único ("america", "chivas").
 
@@ -17,9 +19,11 @@ from datetime import date
 
 import pandas as pd
 
+from analisis_model.combine import main_probabilities
 from analisis_model.config import MIN_TEAM_MATCHES, PARAMS_FILE, load_params
 from analisis_model.data import history_before, load_matches, load_teams
-from analisis_model.models import DixonColesModel
+from analisis_model.history import load_all_matches
+from analisis_model.models import DixonColesModel, EloModel
 
 
 def _norm(s: str) -> str:
@@ -70,12 +74,19 @@ def main() -> None:
     except ValueError:
         sys.exit(f"Fecha no válida: {args.fecha} (usa AAAA-MM-DD).")
 
-    history = history_before(load_matches(), when)
+    all_params = load_params()
+    v2 = all_params.get("version") == 2
+    history = history_before(load_all_matches() if v2 else load_matches(), when)
     if history.empty:
         sys.exit(f"No hay partidos anteriores al {when.date()} para entrenar el modelo.")
-    params = load_params()["dixon_coles"]
+    params = all_params["dixon_coles"]
     model = DixonColesModel(**params).fit(history, as_of=when)
     p = model.predict(int(home["id"]), int(away["id"]))
+    main = None
+    if v2:
+        season = when.year if when.month >= 6 else when.year - 1
+        elo = EloModel(**all_params["elo"]).fit(history, season=season)
+        main = main_probabilities(elo.predict(int(home["id"]), int(away["id"])), p, all_params["main"])
 
     def pct(x):
         return f"{x * 100:5.1f} %"
@@ -102,6 +113,12 @@ def main() -> None:
     print(f"    Gana local       {pct(p['p_home'])}")
     print(f"    Empate           {pct(p['p_draw'])}")
     print(f"    Gana visitante   {pct(p['p_away'])}")
+    if main is not None:
+        print()
+        print(f"  Modelo principal ({all_params['main']['model']}, peso Elo {all_params['main']['weight_elo']:g})")
+        print(f"    Gana local       {pct(main['home'])}")
+        print(f"    Empate           {pct(main['draw'])}")
+        print(f"    Gana visitante   {pct(main['away'])}")
     print()
     print("  Goles esperados")
     print(f"    {home['name']:<22} {p['xg_home']:.2f}")

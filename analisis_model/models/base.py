@@ -23,6 +23,6 @@ class BaseRateModel:
         self.probs = tuple(x / total for x in n)
         return self
 
-    def predict(self, home_id: int, away_id: int) -> dict:
+    def predict(self, home_id: int, away_id: int, **_) -> dict:
         p_home, p_draw, p_away = self.probs
         return {"p_home": p_home, "p_draw": p_draw, "p_away": p_away}
