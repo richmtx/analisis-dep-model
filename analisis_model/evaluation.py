@@ -5,8 +5,19 @@ from typing import Callable
 import numpy as np
 import pandas as pd
 
+from .data import history_before
+
 OUTCOMES = ("H", "D", "A")
 PROB_COLS = ("p_home", "p_draw", "p_away")
+
+
+def fit_as_of(model, matches: pd.DataFrame, date, season: int):
+    """Ajusta `model` SOLO con los partidos de días anteriores a `date` (fecha
+    local de México; se excluye el mismo día). Devuelve (modelo, historial).
+    Es la única regla de corte: la usan el backtest y el servicio HTTP."""
+    history = history_before(matches, date)
+    model.fit(history, season=season, as_of=pd.Timestamp(date).normalize())
+    return model, history
 
 
 def walk_forward(matches: pd.DataFrame, model, season: int) -> pd.DataFrame:
@@ -17,8 +28,7 @@ def walk_forward(matches: pd.DataFrame, model, season: int) -> pd.DataFrame:
     target = matches[matches["season"] == season]
     rows = []
     for date, day in target.groupby("date", sort=True):
-        history = matches[matches["date"] < date]
-        model.fit(history, season=season, as_of=date)
+        model, history = fit_as_of(model, matches, date, season)
         for m in day.itertuples():
             p = model.predict(m.home_id, m.away_id)
             rows.append(

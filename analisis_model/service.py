@@ -1,0 +1,287 @@
+"""Servicio HTTP de predicciones para el backend (analisis-dep-api).
+
+Solo escucha en 127.0.0.1 (ver serve.py) y solo lee MySQL. Cada predicción se
+hace con modelos ajustados únicamente con partidos de días anteriores al del
+partido (evaluation.fit_as_of, la misma regla de run_backtest.py) y con los
+parámetros de reports/params.json.
+
+Los modelos ajustados se guardan en memoria por fecha de corte: pedir varios
+partidos del mismo día ajusta Elo y Dixon-Coles una sola vez. La clave incluye
+una huella del historial, así que si el backend carga nuevos resultados o
+corrige uno, se vuelve a ajustar.
+"""
+import json
+import logging
+import threading
+import time
+from collections import OrderedDict
+from contextlib import asynccontextmanager
+from dataclasses import dataclass
+from typing import Callable
+
+import pandas as pd
+from fastapi import FastAPI, HTTPException, Request
+from pydantic import BaseModel, Field
+from sqlalchemy import text
+
+from .config import MIN_TEAM_MATCHES, PARAMS_FILE, model_version
+from .data import LIGA_MX_API_ID, history_before, load_fixtures, load_matches, load_teams
+from .db import get_engine
+from .evaluation import fit_as_of
+from .market import ODDS_FILE, TEAM_MAP_FILE, MarketIndex, load_odds, load_team_map
+from .models import DixonColesModel, EloModel
+
+log = logging.getLogger("analisis_model.service")
+
+MAX_FIXTURES_PER_CALL = 50
+CACHE_SIZE = 64
+TOP_SCORES = 4
+
+
+# ------------------------------------------------------------------ predicción
+@dataclass
+class FittedDay:
+    elo: EloModel
+    dc: DixonColesModel
+    n_history: int
+    last_history_date: pd.Timestamp | None
+    team_matches: dict[int, int]
+    seconds: float
+
+
+def _history_fingerprint(history: pd.DataFrame) -> int:
+    cols = ["fixture_id", "home_id", "away_id", "home_goals", "away_goals", "date"]
+    return int(pd.util.hash_pandas_object(history[cols], index=False).sum()) if len(history) else 0
+
+
+class Predictor:
+    """Ajusta (o reutiliza) los modelos por fecha de corte y arma la respuesta.
+    `matches_loader` y `fixtures_loader` se pueden reemplazar en las pruebas."""
+
+    def __init__(
+        self,
+        params: dict,
+        market: MarketIndex | None,
+        matches_loader: Callable[[], pd.DataFrame] = load_matches,
+        fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
+        cache_size: int = CACHE_SIZE,
+    ):
+        self.params = params
+        self.version = model_version(params)
+        self.market = market
+        self.matches_loader = matches_loader
+        self.fixtures_loader = fixtures_loader
+        self.cache_size = cache_size
+        self._cache: OrderedDict = OrderedDict()
+        self._lock = threading.Lock()
+        self.min_history = EloModel(**params["elo"]).min_history
+
+    def fitted_for(self, matches: pd.DataFrame, date: pd.Timestamp, season: int) -> FittedDay:
+        """Modelos ajustados con los partidos anteriores a `date`; usa la caché si
+        ya se ajustaron con exactamente el mismo historial."""
+        history = history_before(matches, date)
+        key = (date, season, _history_fingerprint(history))
+        with self._lock:  # un solo ajuste a la vez; el segundo pedido del mismo día espera y reutiliza
+            hit = self._cache.get(key)
+            if hit is not None:
+                self._cache.move_to_end(key)
+                return hit
+            t0 = time.perf_counter()
+            elo, history = fit_as_of(EloModel(**self.params["elo"]), matches, date, season)
+            dc, _ = fit_as_of(DixonColesModel(**self.params["dixon_coles"]), matches, date, season)
+            counts = pd.concat([history["home_id"], history["away_id"]]).value_counts()
+            day = FittedDay(
+                elo=elo,
+                dc=dc,
+                n_history=len(history),
+                last_history_date=history["date"].max() if len(history) else None,
+                team_matches={int(k): int(v) for k, v in counts.items()},
+                seconds=time.perf_counter() - t0,
+            )
+            log.info("Modelos ajustados para %s con %d partidos en %.2f s", date.date(), len(history), day.seconds)
+            self._cache[key] = day
+            while len(self._cache) > self.cache_size:
+                self._cache.popitem(last=False)
+            return day
+
+    def predict(self, api_fixture_ids: list[int]) -> dict:
+        ids = list(dict.fromkeys(int(i) for i in api_fixture_ids))  # sin repetidos, en el mismo orden
+        fixtures = self.fixtures_loader(ids)
+        found = {int(r.api_fixture_id): r for r in fixtures.itertuples()} if len(fixtures) else {}
+        matches = self.matches_loader()
+        predictions, errors = [], []
+        for fid in ids:
+            f = found.get(fid)
+            if f is None:
+                errors.append(_error(fid, "not_found", "No existe un partido con ese id de API-Football en la base."))
+                continue
+            if int(f.competition_api_id) != LIGA_MX_API_ID:
+                errors.append(_error(fid, "unsupported_competition", "Solo hay modelos para Liga MX."))
+                continue
+            date = pd.Timestamp(f.date)
+            n_before = int((matches["date"] < date).sum())
+            if n_before < self.min_history:
+                errors.append(_error(
+                    fid, "insufficient_history",
+                    f"Hay {n_before} partidos anteriores al {date.date()}; se necesitan al menos {self.min_history}.",
+                ))
+                continue
+            try:
+                day = self.fitted_for(matches, date, int(f.season))
+            except Exception as e:  # un ajuste fallido no rompe los demás partidos
+                log.exception("Falló el ajuste para %s", date.date())
+                errors.append(_error(fid, "model_error", f"No se pudo ajustar el modelo: {e}"))
+                continue
+            short = {
+                name: day.team_matches.get(int(tid), 0)
+                for name, tid in ((f.home_name, f.home_id), (f.away_name, f.away_id))
+                if day.team_matches.get(int(tid), 0) < MIN_TEAM_MATCHES
+            }
+            if short:
+                detail = ", ".join(f"{n}: {c}" for n, c in short.items())
+                errors.append(_error(
+                    fid, "insufficient_history",
+                    f"Equipos con menos de {MIN_TEAM_MATCHES} partidos antes del {date.date()} ({detail}).",
+                ))
+                continue
+            predictions.append(self._prediction(f, day))
+        return {"model_version": self.version, "predictions": predictions, "errors": errors}
+
+    def _prediction(self, f, day: FittedDay) -> dict:
+        home_id, away_id = int(f.home_id), int(f.away_id)
+        e = day.elo.predict(home_id, away_id)
+        d = day.dc.predict(home_id, away_id, top_scores=TOP_SCORES)
+        market = self.market.lookup(home_id, away_id, f.date) if self.market is not None else None
+        return {
+            "fixture_id": int(f.api_fixture_id),
+            "kickoff_at": pd.Timestamp(f.kickoff_utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+            "status": f.status,
+            "home_team": {"id": home_id, "api_football_id": int(f.home_api_id), "name": f.home_name},
+            "away_team": {"id": away_id, "api_football_id": int(f.away_api_id), "name": f.away_name},
+            "model_version": self.version,
+            "history": {
+                "cutoff_date": pd.Timestamp(f.date).strftime("%Y-%m-%d"),
+                "matches": day.n_history,
+                "last_match_date": day.last_history_date.strftime("%Y-%m-%d") if day.last_history_date is not None else None,
+            },
+            "elo": {"home": e["p_home"], "draw": e["p_draw"], "away": e["p_away"]},
+            "dixon_coles": {
+                "home": d["p_home"],
+                "draw": d["p_draw"],
+                "away": d["p_away"],
+                "expected_goals": {"home": d["xg_home"], "away": d["xg_away"]},
+                "over_2_5": d["p_over_2_5"],
+                "btts": d["p_btts"],
+                "top_scores": [{"home": h, "away": a, "probability": p} for h, a, p in d["top_scores"]],
+            },
+            "market": market,
+            "intervals": None,
+        }
+
+
+def _error(fid: int, code: str, message: str) -> dict:
+    return {"fixture_id": fid, "code": code, "message": message}
+
+
+# ---------------------------------------------------------------- arranque
+def load_params_file() -> dict | None:
+    if not PARAMS_FILE.exists():
+        return None
+    return json.loads(PARAMS_FILE.read_text(encoding="utf-8"))
+
+
+def build_market(odds_path=ODDS_FILE, team_map_path=TEAM_MAP_FILE) -> tuple[MarketIndex, dict]:
+    """Carga MEX.csv y team_map.csv una vez. Si MySQL responde, valida que cada
+    id y nombre del mapa coincidan con la tabla teams.
+
+    Los partidos del CSV con un equipo que no está en el mapa se ignoran (esos
+    partidos devuelven market: null); los nombres faltantes se registran como
+    aviso en el log y se muestran en /health. No se adivina ninguna equivalencia."""
+    odds = load_odds(odds_path)
+    status = {"validated": False, "validation_error": None}
+    try:
+        db_teams = load_teams()
+    except Exception as e:  # MySQL caído al arrancar: se carga sin validar
+        status["validation_error"] = f"MySQL no disponible al arrancar: {e.__class__.__name__}"
+        team_map = load_team_map(team_map_path)
+    else:
+        team_map = load_team_map(team_map_path, db_teams=db_teams)
+        status["validated"] = True
+    index = MarketIndex(odds, team_map)
+    if index.unmapped_names:
+        log.warning(
+            "MEX.csv: %d partidos ignorados porque estos equipos no están en %s: %s. "
+            "Esos partidos devuelven market: null. Por temporada: %s",
+            index.ignored_rows, team_map_path.name, ", ".join(index.unmapped_names),
+            "; ".join(f"{s}: {', '.join(n)}" for s, n in index.unmapped_by_season.items() if n),
+        )
+    status["rows"] = index.n_rows
+    status["rows_with_pinnacle_closing"] = len(index.rows)
+    status["ignored_rows_unmapped_team"] = index.ignored_rows
+    status["unmapped_teams"] = index.unmapped_names
+    status["unmapped_teams_by_season"] = {s: n for s, n in index.unmapped_by_season.items() if n}
+    return index, status
+
+
+class PredictionRequest(BaseModel):
+    fixture_ids: list[int] = Field(min_length=1, max_length=MAX_FIXTURES_PER_CALL, description="Ids de API-Football")
+
+
+def create_app(
+    matches_loader: Callable[[], pd.DataFrame] = load_matches,
+    fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
+    team_map_path=TEAM_MAP_FILE,
+) -> FastAPI:
+    @asynccontextmanager
+    async def lifespan(app: FastAPI):
+        params = load_params_file()
+        market, market_status = build_market(team_map_path=team_map_path)
+        app.state.params = params
+        app.state.market_status = market_status
+        app.state.predictor = (
+            Predictor(params, market, matches_loader=matches_loader, fixtures_loader=fixtures_loader)
+            if params is not None else None
+        )
+        if params is None:
+            log.warning("No existe %s: /predictions responderá 503.", PARAMS_FILE)
+        yield
+
+    app = FastAPI(title="analisis-dep-model", version="1.0", lifespan=lifespan)
+
+    @app.get("/health")
+    def health(request: Request):
+        db = {"ok": True, "error": None}
+        try:
+            with get_engine().connect() as conn:
+                conn.execute(text("SELECT 1"))
+        except Exception as e:
+            db = {"ok": False, "error": e.__class__.__name__}
+        params = request.app.state.params
+        ok = db["ok"] and params is not None
+        return {
+            "status": "ok" if ok else "degraded",
+            "database": db,
+            "params": {
+                "loaded": params is not None,
+                "file": "reports/params.json",
+                "tuned_on_season": params.get("tuned_on_season") if params else None,
+            },
+            "model_version": model_version(params) if params else None,
+            "market": request.app.state.market_status,
+        }
+
+    @app.post("/predictions")
+    def predictions(body: PredictionRequest, request: Request):
+        predictor: Predictor | None = request.app.state.predictor
+        if predictor is None:
+            raise HTTPException(503, "No se cargó reports/params.json; corre run_backtest.py.")
+        try:
+            return predictor.predict(body.fixture_ids)
+        except Exception as e:
+            log.exception("Error al predecir")
+            raise HTTPException(503, f"No se pudo leer MySQL o predecir: {e.__class__.__name__}") from e
+
+    return app
+
+
+app = create_app()

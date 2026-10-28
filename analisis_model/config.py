@@ -27,6 +27,23 @@ DC_GRID = {
 }
 
 
+# Con menos partidos previos de un equipo, su predicción es poco confiable:
+# predict.py avisa y el servicio HTTP no predice.
+MIN_TEAM_MATCHES = 10
+
+
+def model_version(params: dict) -> str:
+    """Texto que identifica los parámetros usados, p. ej.
+    'elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023'."""
+    e, d = params["elo"], params["dixon_coles"]
+    tuned = params.get("tuned_on_season")
+    return (
+        f"elo-k{e['k']:g}-ha{e['home_advantage']:g}-reg{e['season_regression']:g}"
+        f"_dc-xi{d['xi']:g}-l2_{d['ridge']:g}"
+        + (f"_t{tuned}" if tuned is not None else "")
+    )
+
+
 def load_params() -> dict:
     if PARAMS_FILE.exists():
         saved = json.loads(PARAMS_FILE.read_text(encoding="utf-8"))

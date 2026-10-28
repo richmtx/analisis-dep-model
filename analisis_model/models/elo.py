@@ -47,6 +47,12 @@ class EloModel:
         self.ratings: dict[int, float] = {}
         self.logit = (-0.6, 0.6, 1.0)  # c1, c2, s
 
+    @property
+    def min_history(self) -> int:
+        """Partidos de historial necesarios para ajustar el logit ordenado; con
+        menos se quedan los valores iniciales y las probabilidades no sirven."""
+        return self.burn_in + 31
+
     @staticmethod
     def _goal_multiplier(diff: int) -> float:
         diff = abs(diff)
@@ -123,7 +129,7 @@ class EloModel:
         if season is not None and len(history) and season != history["season"].iloc[-1]:
             for t in self.ratings:
                 self.ratings[t] = self.initial + (1 - self.season_regression) * (self.ratings[t] - self.initial)
-        if len(history) > self.burn_in + 30:
+        if len(history) >= self.min_history:
             self._fit_logit(diffs[self.burn_in:], history["result"].to_numpy()[self.burn_in:])
         return self
 

@@ -17,7 +17,7 @@ from datetime import date
 
 import pandas as pd
 
-from analisis_model.config import PARAMS_FILE, load_params
+from analisis_model.config import MIN_TEAM_MATCHES, PARAMS_FILE, load_params
 from analisis_model.data import history_before, load_matches, load_teams
 from analisis_model.models import DixonColesModel
 
@@ -82,7 +82,7 @@ def main() -> None:
 
     for side, t in (("local", home), ("visitante", away)):
         n = ((history["home_id"] == t["id"]) | (history["away_id"] == t["id"])).sum()
-        if n < 10:
+        if n < MIN_TEAM_MATCHES:
             print(f"Aviso: el {side} solo tiene {n} partidos en el historial; su predicción es poco confiable.")
 
     gap = (when - history["date"].max()).days

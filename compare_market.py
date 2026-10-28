@@ -15,7 +15,6 @@ Uso:  python compare_market.py [--bootstrap 10000] [--seed 2024]
 Salida: reports/market-2024.md y reports/market-2024-matches.csv
 """
 import argparse
-from datetime import timedelta
 import sys
 
 import numpy as np
@@ -24,20 +23,26 @@ import pandas as pd
 from analisis_model.data import load_matches, load_teams
 from analisis_model.db import PROJECT_ROOT
 from analisis_model.evaluation import PROB_COLS, calibration_table, per_match_losses, summary
+from analisis_model.market import (
+    AVERAGE_CLOSING,
+    PINNACLE_CLOSING,
+    load_odds,
+    load_team_map,
+    map_teams,
+    nearest_by_date,
+    remove_margin,
+    season_label,
+)
 
-DATA = PROJECT_ROOT / "data"
 REPORTS = PROJECT_ROOT / "reports"
-CSV_FILE = DATA / "MEX.csv"
-TEAM_MAP_FILE = DATA / "team_map.csv"
 PRED_FILE = REPORTS / "predictions-2024.csv"
 OUT_MD = REPORTS / "market-2024.md"
 OUT_CSV = REPORTS / "market-2024-matches.csv"
 
 DB_SEASON = 2024
-CSV_SEASON = "2024/2025"
-DATE_TOLERANCE = timedelta(days=1)
+CSV_SEASON = season_label(DB_SEASON)
 MODELS = ("Base", "Elo", "Dixon-Coles")
-MARKETS = {"Pinnacle": ("PSCH", "PSCD", "PSCA"), "Mercado promedio": ("AvgCH", "AvgCD", "AvgCA")}
+MARKETS = {"Pinnacle": PINNACLE_CLOSING, "Mercado promedio": AVERAGE_CLOSING}
 REFERENCE = "Pinnacle"
 # Umbrales de la etiqueta de la interfaz (analisis-dep/src/app/core/utils/edge.ts).
 SIMILAR_THRESHOLD = 2
@@ -59,49 +64,29 @@ def md(df: pd.DataFrame, floatfmt=".4f") -> str:
 
 # ---------------------------------------------------------------------------- carga
 def load_csv() -> pd.DataFrame:
-    raw = pd.read_csv(CSV_FILE, encoding="utf-8-sig")
-    raw = raw.loc[:, ~raw.columns.str.startswith("Unnamed")]
-    df = raw[raw["Season"] == CSV_SEASON].copy()
-    # notes.txt dice dd/mm/yy, pero el archivo trae el año con 4 dígitos (dd/mm/yyyy).
-    df["csv_date"] = pd.to_datetime(df["Date"], format="%d/%m/%Y")
-    df["csv_datetime"] = pd.to_datetime(df["Date"] + " " + df["Time"], format="%d/%m/%Y %H:%M")
+    odds = load_odds()
+    df = odds[odds["Season"] == CSV_SEASON].copy()
     first, last = df["csv_date"].min(), df["csv_date"].max()
     if first < pd.Timestamp("2024-06-01") or last > pd.Timestamp("2025-06-30"):
         fail(f"La temporada {CSV_SEASON} del CSV va de {first.date()} a {last.date()}, fuera de jul-2024 a may-2025.")
     return df.reset_index(drop=True)
 
 
-def load_team_map(db_teams: pd.DataFrame) -> dict:
-    tm = pd.read_csv(TEAM_MAP_FILE, encoding="utf-8")
-    if tm["csv_name"].duplicated().any() or tm["db_team_id"].duplicated().any():
-        fail("data/team_map.csv tiene nombres o ids repetidos.")
-    # El id y el nombre del mapa deben coincidir con la tabla teams.
-    chk = tm.merge(db_teams, left_on="db_team_id", right_on="id", how="left")
-    bad = chk[chk["name"] != chk["db_name"]]
-    if len(bad):
-        fail("data/team_map.csv no coincide con la tabla teams:\n" + bad[["csv_name", "db_team_id", "db_name", "name"]].to_string(index=False))
-    return dict(zip(tm["csv_name"], tm["db_team_id"].astype(int)))
-
-
 # ------------------------------------------------------------------- emparejamiento
 def pair_matches(csv: pd.DataFrame, db: pd.DataFrame, team_map: dict):
-    names = sorted(set(csv["Home"]) | set(csv["Away"]))
-    missing = [n for n in names if n not in team_map]
+    csv, missing = map_teams(csv, team_map)
     if missing:
         fail("Estos nombres del CSV no están en data/team_map.csv: " + ", ".join(missing) + ". Agrégalos a mano; no se adivinan.")
-    csv = csv.assign(home_id=csv["Home"].map(team_map), away_id=csv["Away"].map(team_map))
 
     used, rows, unmatched_csv = set(), [], []
     for r in csv.itertuples():
         cand = db[(db["home_id"] == r.home_id) & (db["away_id"] == r.away_id) & ~db["fixture_id"].isin(used)]
-        gap = (cand["date"] - r.csv_date).abs()
-        cand = cand[gap <= DATE_TOLERANCE]
-        if cand.empty:
+        i = nearest_by_date(cand, r.csv_date, "date")
+        if i is None:
             unmatched_csv.append(r)
             continue
-        m = cand.loc[(cand["date"] - r.csv_date).abs().idxmin()]
-        used.add(m["fixture_id"])
-        rows.append({"csv_row": r.Index, "fixture_id": int(m["fixture_id"])})
+        used.add(cand.loc[i, "fixture_id"])
+        rows.append({"csv_row": r.Index, "fixture_id": int(cand.loc[i, "fixture_id"])})
 
     pairs = pd.DataFrame(rows).merge(csv, left_on="csv_row", right_index=True).merge(
         db.drop(columns=["home_id", "away_id"]), on="fixture_id"
@@ -114,9 +99,7 @@ def pair_matches(csv: pd.DataFrame, db: pd.DataFrame, team_map: dict):
 
 
 def market_probs(pairs: pd.DataFrame, cols) -> pd.DataFrame:
-    inv = 1 / pairs[list(cols)].to_numpy(float)
-    margin = inv.sum(axis=1) - 1
-    p = inv / inv.sum(axis=1, keepdims=True)
+    p, margin = remove_margin(pairs[list(cols)].to_numpy(float))
     return pd.DataFrame(p, columns=list(PROB_COLS), index=pairs.index).assign(margin=margin)
 
 
@@ -151,7 +134,10 @@ def main() -> None:
     db_all = load_matches()
     db = db_all[db_all["season"] == DB_SEASON].copy()
     print(f"MySQL temporada {DB_SEASON}: {len(db)} partidos terminados")
-    team_map = load_team_map(load_teams())
+    try:
+        team_map = load_team_map(db_teams=load_teams())
+    except ValueError as e:
+        fail(str(e))
 
     pairs, un_csv, un_db = pair_matches(csv, db, team_map)
     bad_goals = pairs[~pairs["goals_ok"]]

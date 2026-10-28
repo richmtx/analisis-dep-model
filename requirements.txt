@@ -5,3 +5,9 @@ SQLAlchemy>=2.0,<3
 PyMySQL>=1.1,<2
 python-dotenv>=1.0,<2
 tabulate>=0.9,<1
+# Servicio HTTP (serve.py)
+fastapi>=0.115,<1
+uvicorn>=0.30,<1
+# Pruebas (pytest)
+pytest>=8,<10
+httpx>=0.27,<1
