@@ -1,6 +1,7 @@
 # analisis-dep-model
 
-Modelos estadísticos de la plataforma analisis-dep (por ahora solo Liga MX).
+Modelos estadísticos de la plataforma analisis-dep: Liga MX y cinco ligas europeas (Premier League, La Liga,
+Serie A, Bundesliga y Ligue 1; ver [reports/europe-2024.md](reports/europe-2024.md)).
 Lee los partidos de la base MySQL `analisis_dep` que llena `../analisis-dep-api`, **solo en modo lectura**.
 Para las temporadas anteriores a MySQL (2012/2013–2021/2022) usa los resultados de `data/MEX.csv`
 (football-data.co.uk). Resultados y decisiones: [reports/mejoras.md](reports/mejoras.md).
@@ -26,6 +27,11 @@ python run_evaluation.py reporte     # solo vuelve a escribir reports/mejoras.md
 python run_backtest.py --sin-busqueda   # usa reports/params-v1.json; escribe reports/predictions-2024-v1.csv
 python compare_market.py
 
+# Ligas europeas (2022/23 historial, 2023/24 selección, 2024/25 prueba final; ≈5 min en total)
+python run_europe.py seleccion   # escribe reports/params-europe.json (lo usa el servicio)
+python run_europe.py final       # evalúa 2024/25 una sola vez y escribe reports/europe-2024.md
+python run_europe.py reporte     # solo vuelve a escribir reports/europe-2024.md
+
 # Predicción Dixon-Coles de un partido
 python predict.py --equipos
 python predict.py "America" "Chivas" --fecha 2025-03-15
@@ -47,6 +53,11 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
 - `POST /predictions` con `{"fixture_ids": [1375861]}` (ids de API-Football, máximo 50). Devuelve
   `predictions` (Elo, Dixon-Coles, mercado Pinnacle al cierre o `null`, `intervals: null`) y `errors`
   (`not_found`, `insufficient_history`, `unsupported_competition`, `model_error`).
+- Ligas soportadas: Liga MX (262) y, si existe `reports/params-europe.json`, Premier League (39), La Liga (140),
+  Serie A (135), Bundesliga (78) y Ligue 1 (61). Cada liga europea tiene su propio `model_version` (`eu<liga>-…`),
+  usa solo sus partidos de liga regular y el mercado de Pinnacle de `data/europe/`. El `model_version` de arriba
+  de la respuesta y de `/health` sigue siendo el de Liga MX; `/health` trae `supported_leagues` con la versión de
+  cada liga. Los partidos de promoción o desempate y las demás ligas responden `unsupported_competition`.
 - Campos nuevos y opcionales: `main` (modelo principal: `model`, `home`, `draw`, `away`, `weight_elo`,
   `calibrated`, `playoff`) y `history.csv_matches`. Los demás campos no cambiaron de forma.
 - Cada predicción usa solo partidos de días anteriores al del partido (`evaluation.fit_as_of`, la misma
@@ -63,6 +74,8 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
 - `analisis_model/evaluation.py`: walk-forward, log loss, Brier, calibración.
 - `analisis_model/market.py`: cuotas de `data/MEX.csv`, mapa de equipos `data/team_map.csv` (con equipos históricos,
   id ≥ 900000) y probabilidades sin margen.
+- `analisis_model/europe.py`: ligas europeas (partidos de liga regular, CSV de `data/europe/`, mapa
+  `data/europe/team_map.csv` con columna de liga, mercado). `run_europe.py`: su evaluación.
 - `analisis_model/service.py` y `serve.py`: servicio FastAPI.
 - `tests/`: pruebas con pytest.
 - `analisis_model/config.py`: parámetros por defecto y rejillas de búsqueda.

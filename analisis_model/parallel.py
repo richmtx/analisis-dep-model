@@ -59,3 +59,29 @@ def run_specs(matches: pd.DataFrame, specs: list[dict], seasons, workers: int | 
             for i, season, df in ex.map(_task, tasks, chunksize=1):
                 parts[i][season] = df
     return [pd.concat([parts[i][s].assign(season=s) for s in seasons], ignore_index=True) for i in range(len(specs))]
+
+
+# ------------------------------------------------- varias ligas por separado
+_LEAGUES: dict | None = None
+
+
+def _init_leagues(matches_by_league: dict) -> None:
+    global _LEAGUES
+    _LEAGUES = matches_by_league
+
+
+def _league_task(args):
+    key, league, spec, season = args
+    return key, walk_forward(_LEAGUES[league], build(spec), season).assign(league=league, season=season)
+
+
+def run_league_tasks(matches_by_league: dict, tasks: list[tuple], workers: int | None = None) -> dict:
+    """Walk-forward de cada tarea (clave, liga, configuración, temporada) con
+    el historial de ESA liga solamente (`matches_by_league[liga]`), así que una
+    liga nunca influye en otra. Devuelve {clave: predicciones}."""
+    workers = workers or max(1, (os.cpu_count() or 2) - 1)
+    if workers == 1:
+        _init_leagues(matches_by_league)
+        return dict(map(_league_task, tasks))
+    with ProcessPoolExecutor(max_workers=workers, initializer=_init_leagues, initargs=(matches_by_league,)) as ex:
+        return dict(ex.map(_league_task, tasks, chunksize=1))

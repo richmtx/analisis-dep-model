@@ -1,0 +1,30 @@
+{
+  "elo": {
+    "k": 20.0,
+    "home_advantage": 30.0,
+    "season_regression": 0.0,
+    "newcomer_offset": 100.0
+  },
+  "dixon_coles": {
+    "xi": 0.003,
+    "ridge": 5.0,
+    "newcomer_prior": 0.4
+  },
+  "tuned_on_season": 2023,
+  "history_first_season": 2022,
+  "leagues": {
+    "39": "Premier League",
+    "140": "La Liga",
+    "135": "Serie A",
+    "78": "Bundesliga",
+    "61": "Ligue 1"
+  },
+  "selection": "mismos parámetros para las cinco ligas; menor log loss de todos los partidos de 2023/24 juntos",
+  "model_versions": {
+    "39": "eu39-elo-k20-ha30-r0-n100_dc-xi0.003-l5-n0.4_t2023",
+    "140": "eu140-elo-k20-ha30-r0-n100_dc-xi0.003-l5-n0.4_t2023",
+    "135": "eu135-elo-k20-ha30-r0-n100_dc-xi0.003-l5-n0.4_t2023",
+    "78": "eu78-elo-k20-ha30-r0-n100_dc-xi0.003-l5-n0.4_t2023",
+    "61": "eu61-elo-k20-ha30-r0-n100_dc-xi0.003-l5-n0.4_t2023"
+  }
+}

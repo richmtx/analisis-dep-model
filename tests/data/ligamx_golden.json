@@ -1,0 +1,456 @@
+{
+ "fixture_ids": [
+  1206004,
+  1206059,
+  1206153,
+  1323557,
+  1375219,
+  1375861
+ ],
+ "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+ "health_model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+ "response": {
+  "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+  "predictions": [
+   {
+    "fixture_id": 1206004,
+    "kickoff_at": "2024-07-05T22:45:00Z",
+    "status": "FT",
+    "home_team": {
+     "id": 1,
+     "api_football_id": 2291,
+     "name": "Puebla"
+    },
+    "away_team": {
+     "id": 2,
+     "api_football_id": 2285,
+     "name": "Santos Laguna"
+    },
+    "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+    "history": {
+     "cutoff_date": "2024-07-05",
+     "matches": 682,
+     "last_match_date": "2024-05-26",
+     "csv_matches": 0
+    },
+    "elo": {
+     "home": 0.37555767129967776,
+     "draw": 0.28969470405118836,
+     "away": 0.3347476246491339
+    },
+    "dixon_coles": {
+     "home": 0.4044022002265205,
+     "draw": 0.2385278844504269,
+     "away": 0.35706991532305266,
+     "expected_goals": {
+      "home": 1.841882422352819,
+      "away": 1.7254266432571095
+     },
+     "over_2_5": 0.6914210381059563,
+     "btts": 0.7008262754795941,
+     "top_scores": [
+      {
+       "home": 1,
+       "away": 1,
+       "probability": 0.09893304870299233
+      },
+      {
+       "home": 2,
+       "away": 1,
+       "probability": 0.082628574822251
+      },
+      {
+       "home": 1,
+       "away": 2,
+       "probability": 0.07740425923092162
+      },
+      {
+       "home": 2,
+       "away": 2,
+       "probability": 0.07128477224633771
+      }
+     ]
+    },
+    "market": {
+     "source": "pinnacle_closing",
+     "home": 0.5136552780717073,
+     "draw": 0.25751251273994924,
+     "away": 0.22883220918834354,
+     "margin": 0.03554838492823764,
+     "odds": {
+      "home": 1.88,
+      "draw": 3.75,
+      "away": 4.22
+     }
+    },
+    "intervals": null
+   },
+   {
+    "fixture_id": 1206059,
+    "kickoff_at": "2024-09-14T02:10:00Z",
+    "status": "FT",
+    "home_team": {
+     "id": 5,
+     "api_football_id": 2298,
+     "name": "FC Juarez"
+    },
+    "away_team": {
+     "id": 14,
+     "api_football_id": 14002,
+     "name": "Mazatlán"
+    },
+    "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+    "history": {
+     "cutoff_date": "2024-09-13",
+     "matches": 739,
+     "last_match_date": "2024-09-01",
+     "csv_matches": 0
+    },
+    "elo": {
+     "home": 0.3922129771217727,
+     "draw": 0.2901076194610602,
+     "away": 0.3176794034171671
+    },
+    "dixon_coles": {
+     "home": 0.42658414395786665,
+     "draw": 0.2657893465493789,
+     "away": 0.3076265094927546,
+     "expected_goals": {
+      "home": 1.6000523930543844,
+      "away": 1.331592823147494
+     },
+     "over_2_5": 0.5613219897075629,
+     "btts": 0.5983648187642228,
+     "top_scores": [
+      {
+       "home": 1,
+       "away": 1,
+       "probability": 0.12457984002445817
+      },
+      {
+       "home": 2,
+       "away": 1,
+       "probability": 0.0908684327788179
+      },
+      {
+       "home": 1,
+       "away": 2,
+       "probability": 0.07562236928251745
+      },
+      {
+       "home": 1,
+       "away": 0,
+       "probability": 0.07429969403685158
+      }
+     ]
+    },
+    "market": {
+     "source": "pinnacle_closing",
+     "home": 0.3533349457374018,
+     "draw": 0.2907320574535979,
+     "away": 0.3559329968090003,
+     "margin": 0.032910862773464666,
+     "odds": {
+      "home": 2.74,
+      "draw": 3.33,
+      "away": 2.72
+     }
+    },
+    "intervals": null
+   },
+   {
+    "fixture_id": 1206153,
+    "kickoff_at": "2024-11-10T23:00:00Z",
+    "status": "FT",
+    "home_team": {
+     "id": 12,
+     "api_football_id": 2288,
+     "name": "Necaxa"
+    },
+    "away_team": {
+     "id": 6,
+     "api_football_id": 2283,
+     "name": "Atlas"
+    },
+    "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+    "history": {
+     "cutoff_date": "2024-11-10",
+     "matches": 832,
+     "last_match_date": "2024-11-09",
+     "csv_matches": 0
+    },
+    "elo": {
+     "home": 0.4423150394592815,
+     "draw": 0.28455672500569,
+     "away": 0.27312823553502846
+    },
+    "dixon_coles": {
+     "home": 0.46959261917229933,
+     "draw": 0.2656109172153549,
+     "away": 0.2647964636123458,
+     "expected_goals": {
+      "home": 1.6001579478400365,
+      "away": 1.1485133625078272
+     },
+     "over_2_5": 0.5182215430076007,
+     "btts": 0.5537904575909872,
+     "top_scores": [
+      {
+       "home": 1,
+       "away": 1,
+       "probability": 0.12639336024000639
+      },
+      {
+       "home": 2,
+       "away": 1,
+       "probability": 0.09412379798110372
+      },
+      {
+       "home": 1,
+       "away": 0,
+       "probability": 0.09368056642832019
+      },
+      {
+       "home": 2,
+       "away": 0,
+       "probability": 0.08195272345424041
+      }
+     ]
+    },
+    "market": {
+     "source": "pinnacle_closing",
+     "home": 0.38512297540491897,
+     "draw": 0.3209358128374325,
+     "away": 0.2939412117576485,
+     "margin": 0.05982579947866995,
+     "odds": {
+      "home": 2.45,
+      "draw": 2.94,
+      "away": 3.21
+     }
+    },
+    "intervals": null
+   },
+   {
+    "fixture_id": 1323557,
+    "kickoff_at": "2025-02-27T03:05:00Z",
+    "status": "FT",
+    "home_team": {
+     "id": 7,
+     "api_football_id": 2314,
+     "name": "Atletico San Luis"
+    },
+    "away_team": {
+     "id": 9,
+     "api_football_id": 2278,
+     "name": "Guadalajara Chivas"
+    },
+    "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+    "history": {
+     "cutoff_date": "2025-02-26",
+     "matches": 930,
+     "last_match_date": "2025-02-25",
+     "csv_matches": 0
+    },
+    "elo": {
+     "home": 0.35475273878909963,
+     "draw": 0.2850184402832171,
+     "away": 0.36022882092768327
+    },
+    "dixon_coles": {
+     "home": 0.3576302040163152,
+     "draw": 0.285339708505801,
+     "away": 0.3570300874778839,
+     "expected_goals": {
+      "home": 1.2531497948584507,
+      "away": 1.2518896136801712
+     },
+     "over_2_5": 0.45747881502565374,
+     "btts": 0.5179108954052491,
+     "top_scores": [
+      {
+       "home": 1,
+       "away": 1,
+       "probability": 0.1359343435785057
+      },
+      {
+       "home": 1,
+       "away": 0,
+       "probability": 0.09454148006160777
+      },
+      {
+       "home": 0,
+       "away": 1,
+       "probability": 0.0944385580468218
+      },
+      {
+       "home": 0,
+       "away": 0,
+       "probability": 0.0894786596598984
+      }
+     ]
+    },
+    "market": {
+     "source": "pinnacle_closing",
+     "home": 0.25143383718211454,
+     "draw": 0.26810348384612215,
+     "away": 0.48046267897176337,
+     "margin": 0.03035995638610034,
+     "odds": {
+      "home": 3.86,
+      "draw": 3.62,
+      "away": 2.02
+     }
+    },
+    "intervals": null
+   },
+   {
+    "fixture_id": 1375219,
+    "kickoff_at": "2025-05-19T01:15:00Z",
+    "status": "FT",
+    "home_team": {
+     "id": 8,
+     "api_football_id": 2287,
+     "name": "Club America"
+    },
+    "away_team": {
+     "id": 13,
+     "api_football_id": 2295,
+     "name": "Cruz Azul"
+    },
+    "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+    "history": {
+     "cutoff_date": "2025-05-18",
+     "matches": 1019,
+     "last_match_date": "2025-05-17",
+     "csv_matches": 0
+    },
+    "elo": {
+     "home": 0.4883274592642207,
+     "draw": 0.2682339742314626,
+     "away": 0.24343856650431667
+    },
+    "dixon_coles": {
+     "home": 0.5224942920839252,
+     "draw": 0.2760789458289156,
+     "away": 0.2014267620871593,
+     "expected_goals": {
+      "home": 1.5610416677040473,
+      "away": 0.8805412452375099
+     },
+     "over_2_5": 0.4411164389237212,
+     "btts": 0.47328879715691824,
+     "top_scores": [
+      {
+       "home": 1,
+       "away": 1,
+       "probability": 0.130360230148745
+      },
+      {
+       "home": 1,
+       "away": 0,
+       "probability": 0.1251049564360114
+      },
+      {
+       "home": 2,
+       "away": 0,
+       "probability": 0.10603112319831806
+      },
+      {
+       "home": 0,
+       "away": 0,
+       "probability": 0.09776473460684637
+      }
+     ]
+    },
+    "market": {
+     "source": "pinnacle_closing",
+     "home": 0.49601634866465877,
+     "draw": 0.27478178406138765,
+     "away": 0.22920186727395367,
+     "margin": 0.033878246555971714,
+     "odds": {
+      "home": 1.95,
+      "draw": 3.52,
+      "away": 4.22
+     }
+    },
+    "intervals": null
+   },
+   {
+    "fixture_id": 1375861,
+    "kickoff_at": "2025-05-26T01:00:00Z",
+    "status": "FT",
+    "home_team": {
+     "id": 10,
+     "api_football_id": 2281,
+     "name": "Toluca"
+    },
+    "away_team": {
+     "id": 8,
+     "api_football_id": 2287,
+     "name": "Club America"
+    },
+    "model_version": "elo-k15-ha20-reg0.25_dc-xi0.002-l2_10_t2023",
+    "history": {
+     "cutoff_date": "2025-05-25",
+     "matches": 1021,
+     "last_match_date": "2025-05-22",
+     "csv_matches": 0
+    },
+    "elo": {
+     "home": 0.4158100182810045,
+     "draw": 0.28338900366116165,
+     "away": 0.30080097805783385
+    },
+    "dixon_coles": {
+     "home": 0.38383236346872446,
+     "draw": 0.27769269672894537,
+     "away": 0.33847493980233,
+     "expected_goals": {
+      "home": 1.4299751318916831,
+      "away": 1.33055324719318
+     },
+     "over_2_5": 0.5210843795787754,
+     "btts": 0.5711957924410282,
+     "top_scores": [
+      {
+       "home": 1,
+       "away": 1,
+       "probability": 0.13194245049365866
+      },
+      {
+       "home": 2,
+       "away": 1,
+       "probability": 0.08605521952594632
+      },
+      {
+       "home": 1,
+       "away": 2,
+       "probability": 0.08007205805509279
+      },
+      {
+       "home": 1,
+       "away": 0,
+       "probability": 0.07887448611972553
+      }
+     ]
+    },
+    "market": {
+     "source": "pinnacle_closing",
+     "home": 0.31141971748063696,
+     "draw": 0.31243411395451526,
+     "away": 0.3761461685648478,
+     "margin": 0.0425650864432241,
+     "odds": {
+      "home": 3.08,
+      "draw": 3.07,
+      "away": 2.55
+     }
+    },
+    "intervals": null
+   }
+  ],
+  "errors": []
+ }
+}

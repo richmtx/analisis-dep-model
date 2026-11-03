@@ -79,3 +79,25 @@ def load_params(path=None) -> dict:
         saved = json.loads(path.read_text(encoding="utf-8"))
         return {**saved, **{k: {**DEFAULT_PARAMS[k], **saved.get(k, {})} for k in DEFAULT_PARAMS}}
     return DEFAULT_PARAMS
+
+
+# ------------------------------------------------------------- ligas europeas
+# Los mismos parámetros para las cinco ligas, elegidos con 2023/24 por
+# `run_europe.py seleccion`. Liga MX no los usa.
+PARAMS_EUROPE_FILE = PROJECT_ROOT / "reports" / "params-europe.json"
+
+
+def europe_model_version(league_api_id: int, params: dict) -> str:
+    """Texto que identifica el modelo de una liga europea, p. ej.
+    'eu39-elo-k20-ha60-r0.3-n100_dc-xi0.002-l5-n0.2_t2023'. Empieza con el id
+    de la liga, así cada liga tiene su propia versión."""
+    e, d = params["elo"], params["dixon_coles"]
+    v = (
+        f"eu{int(league_api_id)}"
+        f"-elo-k{e['k']:g}-ha{e['home_advantage']:g}-r{e['season_regression']:g}-n{e.get('newcomer_offset', 0):g}"
+        f"_dc-xi{d['xi']:g}-l{d['ridge']:g}-n{d.get('newcomer_prior', 0):g}"
+        f"_t{params['tuned_on_season']}"
+    )
+    if len(v) > MODEL_VERSION_MAX:
+        raise ValueError(f"model_version tiene {len(v)} caracteres (máximo {MODEL_VERSION_MAX}): {v}")
+    return v

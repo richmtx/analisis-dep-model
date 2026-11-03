@@ -15,6 +15,13 @@ Versión de los parámetros (reports/params.json):
   la versión 1 en la prueba final de 2024 (reports/mejoras.md).
 En ambas, `elo`, `dixon_coles` y `market` tienen la misma forma.
 
+Ligas europeas (Premier League 39, La Liga 140, Serie A 135, Bundesliga 78,
+Ligue 1 61): parámetros de reports/params-europe.json (`run_europe.py`), un
+predictor por liga con solo los partidos de liga regular de esa liga, su propio
+`model_version` (eu<liga>-…) y el mercado de Pinnacle de data/europe/. La
+respuesta tiene la misma forma; su `model_version` de arriba sigue siendo el de
+Liga MX. Otras ligas responden unsupported_competition. Liga MX no cambió.
+
 Los modelos ajustados se guardan en memoria por fecha de corte: pedir varios
 partidos del mismo día ajusta Elo y Dixon-Coles una sola vez. La clave incluye
 una huella del historial, así que si el backend carga nuevos resultados o
@@ -22,6 +29,7 @@ corrige uno, se vuelve a ajustar.
 """
 import json
 import logging
+import re
 import threading
 import time
 from collections import OrderedDict
@@ -35,9 +43,19 @@ from pydantic import BaseModel, Field
 from sqlalchemy import text
 
 from .combine import main_probabilities
-from .config import MIN_TEAM_MATCHES, PARAMS_FILE, model_version
+from .config import MIN_TEAM_MATCHES, PARAMS_EUROPE_FILE, PARAMS_FILE, europe_model_version, model_version
 from .data import LIGA_MX_API_ID, history_before, load_fixtures, load_matches, load_teams
 from .db import get_engine
+from .europe import (
+    EUROPE_TEAM_MAP_FILE,
+    LEAGUES,
+    REGULAR_ROUND,
+    EuropeMarketIndex,
+    load_europe_team_table,
+    load_league,
+    load_league_odds,
+    team_map_for,
+)
 from .evaluation import fit_as_of
 from .history import HistoryLoader, add_phase_from_round
 from .market import ODDS_FILE, TEAM_MAP_FILE, MarketIndex, load_odds, load_team_map
@@ -78,12 +96,24 @@ class Predictor:
         matches_loader: Callable[[], pd.DataFrame] | None = None,
         fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
         cache_size: int = CACHE_SIZE,
+        competition_api_id: int = LIGA_MX_API_ID,
+        version: str | None = None,
+        min_team_matches: int = MIN_TEAM_MATCHES,
+        regular_only: bool = False,
     ):
         """`matches_loader` devuelve el historial (columnas de load_matches más
         `playoff` y `source`). Por defecto: solo MySQL con parámetros versión 1,
-        MySQL + MEX.csv con versión 2."""
+        MySQL + MEX.csv con versión 2.
+
+        Los argumentos de liga (por defecto, Liga MX como siempre) sirven para
+        las ligas europeas (ver europe_predictor): competition_api_id, su
+        model_version, el mínimo de partidos por equipo y `regular_only`
+        (rechaza partidos de promoción o desempate)."""
         self.params = params
-        self.version = model_version(params)
+        self.version = version or model_version(params)
+        self.competition_api_id = int(competition_api_id)
+        self.min_team_matches = min_team_matches
+        self.regular_only = regular_only
         self.market = market
         self.main = params.get("main") if params.get("version") == 2 else None
         if matches_loader is None:
@@ -126,10 +156,12 @@ class Predictor:
 
     def predict(self, api_fixture_ids: list[int]) -> dict:
         ids = list(dict.fromkeys(int(i) for i in api_fixture_ids))  # sin repetidos, en el mismo orden
-        fixtures = self.fixtures_loader(ids)
-        if len(fixtures):
-            fixtures = add_phase_from_round(fixtures)
-        found = {int(r.api_fixture_id): r for r in fixtures.itertuples()} if len(fixtures) else {}
+        found = _found_fixtures(self.fixtures_loader, ids)
+        predictions, errors = self.predict_found(ids, found)
+        return {"model_version": self.version, "predictions": predictions, "errors": errors}
+
+    def predict_found(self, ids: list[int], found: dict) -> tuple[list[dict], list[dict]]:
+        """Predicciones y errores de `ids` (partidos ya leídos en `found`)."""
         matches = self.matches_loader()
         predictions, errors = [], []
         for fid in ids:
@@ -137,8 +169,14 @@ class Predictor:
             if f is None:
                 errors.append(_error(fid, "not_found", "No existe un partido con ese id de API-Football en la base."))
                 continue
-            if int(f.competition_api_id) != LIGA_MX_API_ID:
+            if int(f.competition_api_id) != self.competition_api_id:
                 errors.append(_error(fid, "unsupported_competition", "Solo hay modelos para Liga MX."))
+                continue
+            if self.regular_only and not re.match(REGULAR_ROUND, str(f.round)):
+                errors.append(_error(
+                    fid, "unsupported_competition",
+                    f"Solo se predice la liga regular; «{f.round}» (promoción o desempate) no se modela.",
+                ))
                 continue
             date = pd.Timestamp(f.date)
             n_before = int((matches["date"] < date).sum())
@@ -157,17 +195,17 @@ class Predictor:
             short = {
                 name: day.team_matches.get(int(tid), 0)
                 for name, tid in ((f.home_name, f.home_id), (f.away_name, f.away_id))
-                if day.team_matches.get(int(tid), 0) < MIN_TEAM_MATCHES
+                if day.team_matches.get(int(tid), 0) < self.min_team_matches
             }
             if short:
                 detail = ", ".join(f"{n}: {c}" for n, c in short.items())
                 errors.append(_error(
                     fid, "insufficient_history",
-                    f"Equipos con menos de {MIN_TEAM_MATCHES} partidos antes del {date.date()} ({detail}).",
+                    f"Equipos con menos de {self.min_team_matches} partidos antes del {date.date()} ({detail}).",
                 ))
                 continue
             predictions.append(self._prediction(f, day))
-        return {"model_version": self.version, "predictions": predictions, "errors": errors}
+        return predictions, errors
 
     def _prediction(self, f, day: FittedDay) -> dict:
         home_id, away_id = int(f.home_id), int(f.away_id)
@@ -224,6 +262,119 @@ def _error(fid: int, code: str, message: str) -> dict:
     return {"fixture_id": fid, "code": code, "message": message}
 
 
+def _found_fixtures(fixtures_loader, ids: list[int]) -> dict:
+    """{id de API-Football: renglón} de los partidos que existen en la base."""
+    fixtures = fixtures_loader(ids)
+    if not len(fixtures):
+        return {}
+    fixtures = add_phase_from_round(fixtures)
+    return {int(r.api_fixture_id): r for r in fixtures.itertuples()}
+
+
+# ------------------------------------------------------------ ligas europeas
+def europe_predictor(
+    league_api_id: int,
+    params: dict,
+    market: EuropeMarketIndex | None,
+    matches_loader: Callable[[], pd.DataFrame] | None = None,
+    fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
+) -> Predictor:
+    """Predictor de una liga europea con reports/params-europe.json.
+
+    - Historial: solo partidos de liga regular de ESA liga en MySQL
+      (europe.load_league), así una liga no influye en otra y la promoción o el
+      desempate nunca entran al entrenamiento.
+    - Rechaza partidos que no son de liga regular (unsupported_competition).
+    - Sin mínimo de partidos por equipo: un ascendido sin historial se predice
+      con el arranque elegido en 2023/24 (Elo 1500 − newcomer_offset,
+      Dixon-Coles con newcomer_prior), igual que en la evaluación.
+    """
+    lid = int(league_api_id)
+    return Predictor(
+        params,
+        market,
+        matches_loader=matches_loader or (lambda: load_league(lid)[0]),
+        fixtures_loader=fixtures_loader,
+        competition_api_id=lid,
+        version=europe_model_version(lid, params),
+        min_team_matches=0,
+        regular_only=True,
+    )
+
+
+def supported_leagues_text(predictors: dict) -> str:
+    names = {LIGA_MX_API_ID: "Liga MX", **{k: v["name"] for k, v in LEAGUES.items()}}
+    return ", ".join(f"{names.get(k, k)} ({k})" for k in predictors)
+
+
+class LeagueRouter:
+    """Reparte los partidos de un pedido entre el predictor de cada liga.
+    `model_version` de la respuesta sigue siendo el de Liga MX (lo que ya leía
+    el backend); cada predicción trae el `model_version` de su liga."""
+
+    def __init__(self, predictors: dict[int, Predictor], fixtures_loader=load_fixtures, version: str | None = None):
+        self.predictors = predictors
+        self.fixtures_loader = fixtures_loader
+        lmx = predictors.get(LIGA_MX_API_ID)
+        self.version = version or (lmx.version if lmx is not None else None)
+
+    def predict(self, api_fixture_ids: list[int]) -> dict:
+        ids = list(dict.fromkeys(int(i) for i in api_fixture_ids))
+        found = _found_fixtures(self.fixtures_loader, ids)
+        by_league: dict[int, list[int]] = {}
+        out: dict[int, tuple[str, dict]] = {}
+        for fid in ids:
+            f = found.get(fid)
+            if f is None:
+                out[fid] = ("e", _error(fid, "not_found", "No existe un partido con ese id de API-Football en la base."))
+            elif int(f.competition_api_id) in self.predictors:
+                by_league.setdefault(int(f.competition_api_id), []).append(fid)
+            else:
+                out[fid] = ("e", _error(fid, "unsupported_competition",
+                                        f"Solo hay modelos para {supported_leagues_text(self.predictors)}."))
+        for lid, fids in by_league.items():
+            preds, errs = self.predictors[lid].predict_found(fids, found)
+            out.update({p["fixture_id"]: ("p", p) for p in preds})
+            out.update({e["fixture_id"]: ("e", e) for e in errs})
+        return {
+            "model_version": self.version,
+            "predictions": [out[i][1] for i in ids if out[i][0] == "p"],
+            "errors": [out[i][1] for i in ids if out[i][0] == "e"],
+        }
+
+
+def load_europe_params_file(path=PARAMS_EUROPE_FILE) -> dict | None:
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def build_europe_markets(team_map_path=EUROPE_TEAM_MAP_FILE) -> tuple[dict, dict]:
+    """Pinnacle al cierre de data/europe/ para cada liga. Si un nombre del CSV
+    no está en data/europe/team_map.csv esa liga queda sin mercado
+    (market: null), con aviso en el log y en /health; no se adivina."""
+    status = {"validated": False, "validation_error": None, "leagues": {}}
+    try:
+        db_teams = load_teams()
+    except Exception as e:
+        status["validation_error"] = f"MySQL no disponible al arrancar: {e.__class__.__name__}"
+        db_teams = None
+    table = load_europe_team_table(team_map_path, db_teams=db_teams)
+    status["validated"] = db_teams is not None
+    markets = {}
+    for lid in LEAGUES:
+        try:
+            idx = EuropeMarketIndex(lid, load_league_odds(lid), team_map_for(table, lid))
+        except Exception as e:  # p. ej. europe.UnmappedTeamError
+            log.warning("Cuotas de %s no disponibles: %s", LEAGUES[lid]["name"], e)
+            status["leagues"][str(lid)] = {"rows": 0, "rows_with_pinnacle_closing": 0, "error": str(e)}
+            markets[lid] = None
+            continue
+        markets[lid] = idx
+        status["leagues"][str(lid)] = {"rows": idx.n_rows, "rows_with_pinnacle_closing": len(idx.rows), "error": None}
+    return markets, status
+
+
 # ---------------------------------------------------------------- arranque
 def load_params_file() -> dict | None:
     if not PARAMS_FILE.exists():
@@ -272,6 +423,8 @@ def create_app(
     matches_loader: Callable[[], pd.DataFrame] | None = None,
     fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
     team_map_path=TEAM_MAP_FILE,
+    europe_params_path=PARAMS_EUROPE_FILE,
+    europe_team_map_path=EUROPE_TEAM_MAP_FILE,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -279,12 +432,26 @@ def create_app(
         market, market_status = build_market(team_map_path=team_map_path)
         app.state.params = params
         app.state.market_status = market_status
-        app.state.predictor = (
-            Predictor(params, market, matches_loader=matches_loader, fixtures_loader=fixtures_loader)
-            if params is not None else None
-        )
-        if params is None:
-            log.warning("No existe %s: /predictions responderá 503.", PARAMS_FILE)
+        predictors: dict[int, Predictor] = {}
+        if params is not None:
+            predictors[LIGA_MX_API_ID] = Predictor(
+                params, market, matches_loader=matches_loader, fixtures_loader=fixtures_loader)
+        else:
+            log.warning("No existe %s: Liga MX no tiene modelo.", PARAMS_FILE)
+
+        eu_params = load_europe_params_file(europe_params_path)
+        app.state.europe_params = eu_params
+        app.state.europe_market_status = None
+        if eu_params is not None:
+            eu_markets, app.state.europe_market_status = build_europe_markets(europe_team_map_path)
+            for lid in LEAGUES:
+                predictors[lid] = europe_predictor(lid, eu_params, eu_markets[lid], fixtures_loader=fixtures_loader)
+        else:
+            log.warning("No existe %s: las ligas europeas responderán unsupported_competition.", europe_params_path)
+        app.state.predictors = predictors
+        app.state.predictor = LeagueRouter(predictors, fixtures_loader) if predictors else None
+        if not predictors:
+            log.warning("Sin parámetros: /predictions responderá 503.")
         yield
 
     app = FastAPI(title="analisis-dep-model", version="1.0", lifespan=lifespan)
@@ -298,7 +465,9 @@ def create_app(
         except Exception as e:
             db = {"ok": False, "error": e.__class__.__name__}
         params = request.app.state.params
+        eu = request.app.state.europe_params
         ok = db["ok"] and params is not None
+        names = {LIGA_MX_API_ID: "Liga MX", **{k: v["name"] for k, v in LEAGUES.items()}}
         return {
             "status": "ok" if ok else "degraded",
             "database": db,
@@ -308,14 +477,26 @@ def create_app(
                 "tuned_on_season": params.get("tuned_on_season") if params else None,
                 "tuned_on_seasons": params.get("tuned_on_seasons") if params else None,
             },
-            "model_version": model_version(params) if params else None,
+            "model_version": model_version(params) if params else None,  # Liga MX (lo que lee el backend)
             "main_model": params.get("main") if params and params.get("version") == 2 else None,
             "market": request.app.state.market_status,
+            # nuevo: ligas con modelo y la versión de cada una
+            "supported_leagues": [
+                {"api_football_id": lid, "name": names.get(lid, str(lid)), "model_version": p.version,
+                 "market": p.market is not None}
+                for lid, p in request.app.state.predictors.items()
+            ],
+            "europe": {
+                "params_loaded": eu is not None,
+                "file": "reports/params-europe.json",
+                "tuned_on_season": eu.get("tuned_on_season") if eu else None,
+                "market": request.app.state.europe_market_status,
+            },
         }
 
     @app.post("/predictions")
     def predictions(body: PredictionRequest, request: Request):
-        predictor: Predictor | None = request.app.state.predictor
+        predictor: LeagueRouter | None = request.app.state.predictor
         if predictor is None:
             raise HTTPException(503, "No se cargó reports/params.json; corre run_backtest.py.")
         try:

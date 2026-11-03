@@ -1,0 +1,120 @@
+league_api_id,league,csv_name,db_team_id,db_name
+39,Premier League,Arsenal,25,Arsenal
+39,Premier League,Aston Villa,32,Aston Villa
+39,Premier League,Bournemouth,30,Bournemouth
+39,Premier League,Brentford,33,Brentford
+39,Premier League,Brighton,28,Brighton
+39,Premier League,Burnley,40,Burnley
+39,Premier League,Chelsea,35,Chelsea
+39,Premier League,Crystal Palace,34,Crystal Palace
+39,Premier League,Everton,27,Everton
+39,Premier League,Fulham,20,Fulham
+39,Premier League,Ipswich,21,Ipswich
+39,Premier League,Leeds,39,Leeds
+39,Premier League,Leicester,37,Leicester
+39,Premier League,Liverpool,22,Liverpool
+39,Premier League,Luton,41,Luton
+39,Premier League,Man City,36,Manchester City
+39,Premier League,Man United,19,Manchester United
+39,Premier League,Newcastle,23,Newcastle
+39,Premier League,Nott'm Forest,29,Nottingham Forest
+39,Premier League,Sheffield United,42,Sheffield Utd
+39,Premier League,Southampton,24,Southampton
+39,Premier League,Tottenham,38,Tottenham
+39,Premier League,West Ham,31,West Ham
+39,Premier League,Wolves,26,Wolves
+140,La Liga,Alaves,64,Alaves
+140,La Liga,Almeria,55,Almeria
+140,La Liga,Ath Bilbao,57,Athletic Club
+140,La Liga,Ath Madrid,60,Atletico Madrid
+140,La Liga,Barcelona,49,Barcelona
+140,La Liga,Betis,61,Real Betis
+140,La Liga,Cadiz,51,Cadiz
+140,La Liga,Celta,45,Celta Vigo
+140,La Liga,Elche,62,Elche
+140,La Liga,Espanol,46,Espanyol
+140,La Liga,Getafe,59,Getafe
+140,La Liga,Girona,54,Girona
+140,La Liga,Granada,65,Granada CF
+140,La Liga,Las Palmas,63,Las Palmas
+140,La Liga,Leganes,66,Leganes
+140,La Liga,Mallorca,58,Mallorca
+140,La Liga,Osasuna,43,Osasuna
+140,La Liga,Real Madrid,56,Real Madrid
+140,La Liga,Sevilla,44,Sevilla
+140,La Liga,Sociedad,52,Real Sociedad
+140,La Liga,Valencia,53,Valencia
+140,La Liga,Valladolid,47,Valladolid
+140,La Liga,Vallecano,50,Rayo Vallecano
+140,La Liga,Villarreal,48,Villarreal
+135,Serie A,Atalanta,70,Atalanta
+135,Serie A,Bologna,76,Bologna
+135,Serie A,Cagliari,89,Cagliari
+135,Serie A,Como,92,Como
+135,Serie A,Cremonese,78,Cremonese
+135,Serie A,Empoli,82,Empoli
+135,Serie A,Fiorentina,77,Fiorentina
+135,Serie A,Frosinone,87,Frosinone
+135,Serie A,Genoa,88,Genoa
+135,Serie A,Inter,72,Inter
+135,Serie A,Juventus,85,Juventus
+135,Serie A,Lazio,75,Lazio
+135,Serie A,Lecce,71,Lecce
+135,Serie A,Milan,67,AC Milan
+135,Serie A,Monza,73,Monza
+135,Serie A,Napoli,84,Napoli
+135,Serie A,Parma,90,Parma
+135,Serie A,Roma,80,AS Roma
+135,Serie A,Salernitana,79,Salernitana
+135,Serie A,Sampdoria,69,Sampdoria
+135,Serie A,Sassuolo,86,Sassuolo
+135,Serie A,Spezia,81,Spezia
+135,Serie A,Torino,74,Torino
+135,Serie A,Udinese,68,Udinese
+135,Serie A,Venezia,91,Venezia
+135,Serie A,Verona,83,Hellas Verona
+78,Bundesliga,Augsburg,99,FC Augsburg
+78,Bundesliga,Bayern Munich,94,Bayern München
+78,Bundesliga,Bochum,101,VfL Bochum
+78,Bundesliga,Darmstadt,139,SV Darmstadt 98
+78,Bundesliga,Dortmund,105,Borussia Dortmund
+78,Bundesliga,Ein Frankfurt,93,Eintracht Frankfurt
+78,Bundesliga,FC Koln,109,1. FC Köln
+78,Bundesliga,Freiburg,100,SC Freiburg
+78,Bundesliga,Heidenheim,114,1. FC Heidenheim
+78,Bundesliga,Hertha,104,Hertha Berlin
+78,Bundesliga,Hoffenheim,98,1899 Hoffenheim
+78,Bundesliga,Holstein Kiel,112,Holstein Kiel
+78,Bundesliga,Leverkusen,106,Bayer Leverkusen
+78,Bundesliga,M'gladbach,97,Borussia Mönchengladbach
+78,Bundesliga,Mainz,102,FSV Mainz 05
+78,Bundesliga,RB Leipzig,108,RB Leipzig
+78,Bundesliga,Schalke 04,110,FC Schalke 04
+78,Bundesliga,St Pauli,113,FC St. Pauli
+78,Bundesliga,Stuttgart,107,VfB Stuttgart
+78,Bundesliga,Union Berlin,103,Union Berlin
+78,Bundesliga,Werder Bremen,96,Werder Bremen
+78,Bundesliga,Wolfsburg,95,VfL Wolfsburg
+61,Ligue 1,Ajaccio,117,Ajaccio
+61,Ligue 1,Angers,124,Angers
+61,Ligue 1,Auxerre,127,Auxerre
+61,Ligue 1,Brest,131,Stade Brestois 29
+61,Ligue 1,Clermont,120,Clermont Foot
+61,Ligue 1,Le Havre,136,Le Havre
+61,Ligue 1,Lens,130,Lens
+61,Ligue 1,Lille,126,Lille
+61,Ligue 1,Lorient,133,Lorient
+61,Ligue 1,Lyon,116,Lyon
+61,Ligue 1,Marseille,134,Marseille
+61,Ligue 1,Metz,137,Metz
+61,Ligue 1,Monaco,119,Monaco
+61,Ligue 1,Montpellier,128,Montpellier
+61,Ligue 1,Nantes,125,Nantes
+61,Ligue 1,Nice,123,Nice
+61,Ligue 1,Paris SG,121,Paris Saint Germain
+61,Ligue 1,Reims,135,Reims
+61,Ligue 1,Rennes,132,Rennes
+61,Ligue 1,St Etienne,138,Saint Etienne
+61,Ligue 1,Strasbourg,118,Strasbourg
+61,Ligue 1,Toulouse,122,Toulouse
+61,Ligue 1,Troyes,129,Estac Troyes
