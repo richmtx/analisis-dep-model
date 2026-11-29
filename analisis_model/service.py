@@ -22,6 +22,12 @@ predictor por liga con solo los partidos de liga regular de esa liga, su propio
 respuesta tiene la misma forma; su `model_version` de arriba sigue siendo el de
 Liga MX. Otras ligas responden unsupported_competition. Liga MX no cambió.
 
+Mercados adicionales (response_schema_version 3): cada predicción trae
+`extra_markets` con los mercados de córners, tiros a puerta, tarjetas y primer
+tiempo APROBADOS para su liga en la prueba final 2025
+(reports/mercados-aprobados.json, `run_mercados.py`). Un mercado no aprobado no
+aparece. Sin ese archivo, no hay `extra_markets`. Nada de lo anterior cambió.
+
 Los modelos ajustados se guardan en memoria por fecha de corte: pedir varios
 partidos del mismo día ajusta Elo y Dixon-Coles una sola vez. La clave incluye
 una huella del historial, así que si el backend carga nuevos resultados o
@@ -57,6 +63,8 @@ from .europe import (
     team_map_for,
 )
 from .evaluation import fit_as_of
+from .extra_data import load_extra_matches, load_referees
+from .extra_markets import APPROVED_FILE, ExtraMarkets, load_approved
 from .history import HistoryLoader, add_phase_from_round
 from .market import (
     ODDS_FILE,
@@ -76,7 +84,8 @@ CACHE_SIZE = 64
 TOP_SCORES = 4
 # Versión de la forma de la respuesta (no del modelo). 2: dixon_coles trae además
 # score_matrix, totals, team_totals, double_chance, clean_sheet y margin.
-RESPONSE_SCHEMA_VERSION = 2
+# 3: además extra_markets (mercados adicionales aprobados de la liga).
+RESPONSE_SCHEMA_VERSION = 3
 
 
 # ------------------------------------------------------------------ predicción
@@ -111,6 +120,8 @@ class Predictor:
         version: str | None = None,
         min_team_matches: int = MIN_TEAM_MATCHES,
         regular_only: bool = False,
+        extra: ExtraMarkets | None = None,
+        referee_loader: Callable[[list[int]], dict] = load_referees,
     ):
         """`matches_loader` devuelve el historial (columnas de load_matches más
         `playoff` y `source`). Por defecto: solo MySQL con parámetros versión 1,
@@ -125,6 +136,8 @@ class Predictor:
         self.competition_api_id = int(competition_api_id)
         self.min_team_matches = min_team_matches
         self.regular_only = regular_only
+        self.extra = extra  # mercados adicionales aprobados de la liga (o None)
+        self.referee_loader = referee_loader
         self.market = market
         self.main = params.get("main") if params.get("version") == 2 else None
         if matches_loader is None:
@@ -175,6 +188,7 @@ class Predictor:
     def predict_found(self, ids: list[int], found: dict) -> tuple[list[dict], list[dict]]:
         """Predicciones y errores de `ids` (partidos ya leídos en `found`)."""
         matches = self.matches_loader()
+        extra_ctx = self._extra_context(ids, found)
         predictions, errors = [], []
         for fid in ids:
             f = found.get(fid)
@@ -216,10 +230,28 @@ class Predictor:
                     f"Equipos con menos de {self.min_team_matches} partidos antes del {date.date()} ({detail}).",
                 ))
                 continue
-            predictions.append(self._prediction(f, day))
+            predictions.append(self._prediction(f, day, extra_ctx))
         return predictions, errors
 
-    def _prediction(self, f, day: FittedDay) -> dict:
+    def _extra_context(self, ids: list[int], found: dict) -> dict | None:
+        """Estadísticas de la liga y árbitros de los partidos pedidos, leídos una
+        vez por pedido. None si la liga no tiene mercados adicionales o si no se
+        pudieron leer (la predicción sale igual, sin extra_markets)."""
+        if self.extra is None:
+            return None
+        mine = [i for i in ids if i in found and int(found[i].competition_api_id) == self.competition_api_id]
+        if not mine:
+            return None
+        try:
+            return {
+                "matches": self.extra.loader() if self.extra.markets else None,
+                "referees": self.referee_loader(mine) if self.extra.markets else {},
+            }
+        except Exception:
+            log.exception("No se pudieron leer las estadísticas para los mercados adicionales")
+            return None
+
+    def _prediction(self, f, day: FittedDay, extra_ctx: dict | None = None) -> dict:
         home_id, away_id = int(f.home_id), int(f.away_id)
         playoff = bool(f.playoff)
         e = day.elo.predict(home_id, away_id, playoff=playoff)
@@ -262,6 +294,13 @@ class Predictor:
                 "calibrated": bool(self.main.get("calibration")),
                 "playoff": playoff,
             }
+        if extra_ctx is not None:
+            # nuevo y opcional (response_schema_version 3): solo mercados aprobados de la liga
+            try:
+                out["extra_markets"] = self.extra.predict(
+                    f, day.dc, referee=extra_ctx["referees"].get(int(f.api_fixture_id)), matches=extra_ctx["matches"])
+            except Exception:
+                log.exception("Falló extra_markets del partido %s", f.api_fixture_id)
         return out
 
 
@@ -393,6 +432,23 @@ def build_europe_markets(team_map_path=EUROPE_TEAM_MAP_FILE) -> tuple[dict, dict
     return markets, status
 
 
+def extra_markets_health(approved: dict | None, predictors: dict) -> dict:
+    leagues = []
+    if approved is not None:
+        for lid, entry in approved["leagues"].items():
+            ok = {k: v["model_version"] for k, v in entry["markets"].items() if v.get("approved")}
+            leagues.append({"api_football_id": int(lid), "name": entry["name"],
+                            "served": int(lid) in predictors and predictors[int(lid)].extra is not None,
+                            "approved": sorted(ok), "model_versions": ok})
+    return {
+        "loaded": approved is not None,
+        "file": "reports/mercados-aprobados.json",
+        "test_season": approved.get("test_season") if approved else None,
+        "tuned_on_seasons": approved.get("tuned_on_seasons") if approved else None,
+        "leagues": leagues,
+    }
+
+
 # ---------------------------------------------------------------- arranque
 def load_params_file() -> dict | None:
     if not PARAMS_FILE.exists():
@@ -446,6 +502,8 @@ def create_app(
     team_map_path=TEAM_MAP_FILE,
     europe_params_path=PARAMS_EUROPE_FILE,
     europe_team_map_path=EUROPE_TEAM_MAP_FILE,
+    extra_markets_path=APPROVED_FILE,
+    extra_loader: Callable[[int], pd.DataFrame] | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -469,6 +527,16 @@ def create_app(
                 predictors[lid] = europe_predictor(lid, eu_params, eu_markets[lid], fixtures_loader=fixtures_loader)
         else:
             log.warning("No existe %s: las ligas europeas responderán unsupported_competition.", europe_params_path)
+        approved = load_approved(extra_markets_path)
+        app.state.extra_approved = approved
+        if approved is None:
+            log.warning("No existe %s: sin mercados adicionales.", extra_markets_path)
+        else:
+            loader = extra_loader or (lambda lid: load_extra_matches(lid)[0])
+            for lid, p in predictors.items():
+                entry = approved["leagues"].get(str(lid))
+                if entry is not None:
+                    p.extra = ExtraMarkets(lid, entry, loader=lambda lid=lid: loader(lid))
         app.state.predictors = predictors
         app.state.predictor = LeagueRouter(predictors, fixtures_loader) if predictors else None
         if not predictors:
@@ -513,6 +581,8 @@ def create_app(
                  "market": p.market is not None}
                 for lid, p in request.app.state.predictors.items()
             ],
+            # nuevo: mercados adicionales aprobados por liga (los únicos que devuelve extra_markets)
+            "extra_markets": extra_markets_health(request.app.state.extra_approved, request.app.state.predictors),
             "europe": {
                 "params_loaded": eu is not None,
                 "file": "reports/params-europe.json",

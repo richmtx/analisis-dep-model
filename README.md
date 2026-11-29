@@ -32,6 +32,12 @@ python run_europe.py seleccion   # escribe reports/params-europe.json (lo usa el
 python run_europe.py final       # evalúa 2024/25 una sola vez y escribe reports/europe-2024.md
 python run_europe.py reporte     # solo vuelve a escribir reports/europe-2024.md
 
+# Mercados adicionales: córners, tiros a puerta, tarjetas y primer tiempo en las seis ligas
+# (2022 historial, 2023–2024 selección, 2025 prueba final; ≈25 min con varios núcleos)
+python run_mercados.py todo              # selección + prueba final + reports/mercados-2025.md
+python run_mercados.py todo --repetir    # lo mismo, recalculando 2025 aunque ya se haya evaluado
+python run_mercados.py reporte           # solo vuelve a escribir reports/mercados-2025.md
+
 # Predicción Dixon-Coles de un partido
 python predict.py --equipos
 python predict.py "America" "Chivas" --fecha 2025-03-15
@@ -60,6 +66,14 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
   cada liga. Los partidos de promoción o desempate y las demás ligas responden `unsupported_competition`.
 - Campos nuevos y opcionales: `main` (modelo principal: `model`, `home`, `draw`, `away`, `weight_elo`,
   `calibrated`, `playoff`) y `history.csv_matches`. Los demás campos no cambiaron de forma.
+- `response_schema_version` (arriba de la respuesta): 2 = `dixon_coles` trae además `score_matrix`, `totals`,
+  `team_totals`, `double_chance`, `clean_sheet` y `margin`; 3 = cada predicción trae además `extra_markets`.
+- `extra_markets`: solo los mercados adicionales **aprobados** para la liga del partido en la prueba final 2025
+  (`reports/mercados-aprobados.json`, ver `reports/mercados-2025.md`): `corners` (`total`, `home`, `away`),
+  `shots_on_target` (`total`, `home`, `away`), `cards` (`total`) y `first_half` (`result`, `goals`). Cada uno trae su
+  `model_version`, `expected`, `distribution` (de 0 a `distribution_max`; el último valor es «ese número o más») y
+  `lines` (`over_x_5` / `under_x_5`). Sin mercados aprobados en la liga, `extra_markets` es `{}`; sin el archivo,
+  no aparece. `/health` trae `extra_markets.leagues` con los aprobados de cada liga.
 - Cada predicción usa solo partidos de días anteriores al del partido (`evaluation.fit_as_of`, la misma
   regla de la evaluación), con MySQL más el CSV de las temporadas anteriores a MySQL. Los modelos ajustados se guardan en memoria por fecha de corte.
 - Documentación interactiva en http://127.0.0.1:8000/docs.
@@ -76,6 +90,9 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
   id ≥ 900000) y probabilidades sin margen.
 - `analisis_model/europe.py`: ligas europeas (partidos de liga regular, CSV de `data/europe/`, mapa
   `data/europe/team_map.csv` con columna de liga, mercado). `run_europe.py`: su evaluación.
+- `analisis_model/extra_data.py`, `analisis_model/extra_markets.py`, `analisis_model/models/counts.py`: mercados
+  adicionales (estadísticas por equipo, modelo de conteos, primer tiempo, referencia, métricas y regla de
+  aprobación). `run_mercados.py`: su evaluación.
 - `analisis_model/service.py` y `serve.py`: servicio FastAPI.
 - `tests/`: pruebas con pytest.
 - `analisis_model/config.py`: parámetros por defecto y rejillas de búsqueda.

@@ -1,0 +1,718 @@
+{
+  "test_season": 2025,
+  "tuned_on_seasons": [
+    2023,
+    2024
+  ],
+  "params_hash": "a4801b88ab78",
+  "leagues": {
+    "262": {
+      "name": "Liga MX",
+      "markets": {
+        "corners_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0046 a +0.0051)",
+            "la distribución no mejora con claridad (IC -0.0287 a +0.0067)",
+            "calibración con desviaciones grandes en 50%–60% (53 % predicho vs 44 % real), 70%–80% (76 % predicho vs 68 % real)"
+          ],
+          "model_version": "mk1-crn-tot-l262-po-xi0.001-r500_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.001,
+            "ridge": 500.0
+          },
+          "family": "poisson"
+        },
+        "corners_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-crn-team-l262-nb-xi0.002-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.002,
+            "ridge": 100.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0139 a +0.0152)",
+            "la distribución no mejora con claridad (IC -0.0333 a +0.0211)"
+          ],
+          "model_version": "mk1-sot-tot-l262-nb-xi0.008-r200_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.008,
+            "ridge": 200.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-sot-team-l262-nb-xi0.008-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.008,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "cards_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0035 a +0.0237)",
+            "la distribución no mejora con claridad (IC -0.0074 a +0.0412)",
+            "líneas peores que la referencia: over_2_5",
+            "calibración con desviaciones grandes en 90%–100% (92 % predicho vs 80 % real)"
+          ],
+          "model_version": "mk1-card-tot-l262-nb-xi0.008-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.008,
+            "ridge": 100.0
+          },
+          "family": "negbin"
+        },
+        "cards_total_referee": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0050 a +0.0231)",
+            "la distribución no mejora con claridad (IC -0.0098 a +0.0408)",
+            "líneas peores que la referencia: over_2_5",
+            "calibración con desviaciones grandes en 90%–100% (92 % predicho vs 77 % real)"
+          ],
+          "model_version": "mk1-card-tot-ref-l262-nb-xi0.008-r100-ref1000_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.008,
+            "ridge": 100.0,
+            "ref_ridge": 1000.0
+          },
+          "family": "negbin"
+        },
+        "first_half_result": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-ht-1x2-l262-ftdc-xi0.002-r10-n0_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.002,
+              "ridge": 10.0
+            }
+          },
+          "family": null
+        },
+        "first_half_goals": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0038 a +0.0086)",
+            "la distribución no mejora con claridad (IC -0.0133 a +0.0166)"
+          ],
+          "model_version": "mk1-ht-goals-l262-htdc-xi0.002-r50_t2023-2024",
+          "spec": {
+            "kind": "ht_dc",
+            "xi": 0.002,
+            "ridge": 50.0
+          },
+          "family": null
+        }
+      }
+    },
+    "39": {
+      "name": "Premier League",
+      "markets": {
+        "corners_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0137 a +0.0183)",
+            "la distribución no mejora con claridad (IC -0.0419 a +0.0145)",
+            "calibración con desviaciones grandes en 80%–90% (83 % predicho vs 74 % real)"
+          ],
+          "model_version": "mk1-crn-tot-l39-nb-xi0.008-r200_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.008,
+            "ridge": 200.0
+          },
+          "family": "negbin"
+        },
+        "corners_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-crn-team-l39-nb-xi0.004-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.004,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0281 a +0.0070)"
+          ],
+          "model_version": "mk1-sot-tot-l39-po-xi0.008-r200_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.008,
+            "ridge": 200.0
+          },
+          "family": "poisson"
+        },
+        "shots_on_target_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-sot-team-l39-po-xi0.004-r20_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.004,
+            "ridge": 20.0
+          },
+          "family": "poisson"
+        },
+        "cards_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0165 a +0.0103)",
+            "la distribución no mejora con claridad (IC -0.0329 a +0.0151)"
+          ],
+          "model_version": "mk1-card-tot-l39-nb-xi0.008-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.008,
+            "ridge": 100.0
+          },
+          "family": "negbin"
+        },
+        "cards_total_referee": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0183 a +0.0091)",
+            "la distribución no mejora con claridad (IC -0.0368 a +0.0152)"
+          ],
+          "model_version": "mk1-card-tot-ref-l39-po-xi0.008-r100-ref1000_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.008,
+            "ridge": 100.0,
+            "ref_ridge": 1000.0
+          },
+          "family": "poisson"
+        },
+        "first_half_result": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-ht-1x2-l39-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        },
+        "first_half_goals": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0139 a +0.0082)",
+            "la distribución no mejora con claridad (IC -0.0171 a +0.0123)"
+          ],
+          "model_version": "mk1-ht-goals-l39-htdc-xi0.001-r10_t2023-2024",
+          "spec": {
+            "kind": "ht_dc",
+            "xi": 0.001,
+            "ridge": 10.0
+          },
+          "family": null
+        }
+      }
+    },
+    "140": {
+      "name": "La Liga",
+      "markets": {
+        "corners_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0249 a +0.0020)",
+            "la distribución no mejora con claridad (IC -0.0492 a +0.0095)"
+          ],
+          "model_version": "mk1-crn-tot-l140-po-xi0.004-r200_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.004,
+            "ridge": 200.0
+          },
+          "family": "poisson"
+        },
+        "corners_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-crn-team-l140-nb-xi0.004-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.004,
+            "ridge": 100.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_total": {
+          "approved": false,
+          "reasons": [
+            "la distribución no mejora con claridad (IC -0.0732 a +0.0020)"
+          ],
+          "model_version": "mk1-sot-tot-l140-po-xi0.001-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.001,
+            "ridge": 50.0
+          },
+          "family": "poisson"
+        },
+        "shots_on_target_team": {
+          "approved": false,
+          "reasons": [
+            "calibración con desviaciones grandes en 10%–20% (15 % predicho vs 21 % real)"
+          ],
+          "model_version": "mk1-sot-team-l140-nb-xi0.002-r20_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.002,
+            "ridge": 20.0
+          },
+          "family": "negbin"
+        },
+        "cards_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0158 a +0.0163)",
+            "la distribución no mejora con claridad (IC -0.0292 a +0.0334)"
+          ],
+          "model_version": "mk1-card-tot-l140-nb-xi0.005-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.005,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "cards_total_referee": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0250 a +0.0138)",
+            "la distribución no mejora con claridad (IC -0.0424 a +0.0356)"
+          ],
+          "model_version": "mk1-card-tot-ref-l140-nb-xi0.005-r50-ref100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.005,
+            "ridge": 50.0,
+            "ref_ridge": 100.0
+          },
+          "family": "negbin"
+        },
+        "first_half_result": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-ht-1x2-l140-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        },
+        "first_half_goals": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0275 a +0.0015)"
+          ],
+          "model_version": "mk1-ht-goals-l140-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        }
+      }
+    },
+    "135": {
+      "name": "Serie A",
+      "markets": {
+        "corners_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0172 a +0.0062)"
+          ],
+          "model_version": "mk1-crn-tot-l135-nb-xi0.002-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.002,
+            "ridge": 100.0
+          },
+          "family": "negbin"
+        },
+        "corners_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-crn-team-l135-nb-xi0.004-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.004,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0135 a +0.0118)",
+            "la distribución no mejora con claridad (IC -0.0363 a +0.0048)"
+          ],
+          "model_version": "mk1-sot-tot-l135-po-xi0.004-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.004,
+            "ridge": 100.0
+          },
+          "family": "poisson"
+        },
+        "shots_on_target_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-sot-team-l135-po-xi0.004-r20_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.004,
+            "ridge": 20.0
+          },
+          "family": "poisson"
+        },
+        "cards_total": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-card-tot-l135-nb-xi0.005-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.005,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "cards_total_referee": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-card-tot-ref-l135-po-xi0.002-r20-ref20_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.002,
+            "ridge": 20.0,
+            "ref_ridge": 20.0
+          },
+          "family": "poisson"
+        },
+        "first_half_result": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-ht-1x2-l135-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        },
+        "first_half_goals": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0089 a +0.0122)",
+            "la distribución no mejora con claridad (IC -0.0187 a +0.0148)"
+          ],
+          "model_version": "mk1-ht-goals-l135-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        }
+      }
+    },
+    "78": {
+      "name": "Bundesliga",
+      "markets": {
+        "corners_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0125 a +0.0066)",
+            "la distribución no mejora con claridad (IC -0.0490 a +0.0022)"
+          ],
+          "model_version": "mk1-crn-tot-l78-nb-xi0.001-r200_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.001,
+            "ridge": 200.0
+          },
+          "family": "negbin"
+        },
+        "corners_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-crn-team-l78-nb-xi0.002-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.002,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0278 a +0.0111)"
+          ],
+          "model_version": "mk1-sot-tot-l78-nb-xi0.002-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.002,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-sot-team-l78-po-xi0.004-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.004,
+            "ridge": 50.0
+          },
+          "family": "poisson"
+        },
+        "cards_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0199 a +0.0153)",
+            "la distribución no mejora con claridad (IC -0.0372 a +0.0282)"
+          ],
+          "model_version": "mk1-card-tot-l78-nb-xi0.008-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.008,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "cards_total_referee": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0214 a +0.0140)",
+            "la distribución no mejora con claridad (IC -0.0390 a +0.0272)"
+          ],
+          "model_version": "mk1-card-tot-ref-l78-nb-xi0.008-r50-ref1000_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.008,
+            "ridge": 50.0,
+            "ref_ridge": 1000.0
+          },
+          "family": "negbin"
+        },
+        "first_half_result": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-ht-1x2-l78-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        },
+        "first_half_goals": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0261 a +0.0003)"
+          ],
+          "model_version": "mk1-ht-goals-l78-htdc-xi0.001-r10_t2023-2024",
+          "spec": {
+            "kind": "ht_dc",
+            "xi": 0.001,
+            "ridge": 10.0
+          },
+          "family": null
+        }
+      }
+    },
+    "61": {
+      "name": "Ligue 1",
+      "markets": {
+        "corners_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0067 a +0.0024)",
+            "la distribución no mejora con claridad (IC -0.0210 a +0.0429)"
+          ],
+          "model_version": "mk1-crn-tot-l61-nb-xi0.001-r500_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.001,
+            "ridge": 500.0
+          },
+          "family": "negbin"
+        },
+        "corners_team": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-crn-team-l61-nb-xi0.001-r50_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "corners",
+            "xi": 0.001,
+            "ridge": 50.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_total": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0244 a +0.0127)",
+            "la distribución no mejora con claridad (IC -0.0541 a +0.0081)"
+          ],
+          "model_version": "mk1-sot-tot-l61-nb-xi0.004-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.004,
+            "ridge": 100.0
+          },
+          "family": "negbin"
+        },
+        "shots_on_target_team": {
+          "approved": false,
+          "reasons": [
+            "calibración con desviaciones grandes en 80%–90% (85 % predicho vs 79 % real)"
+          ],
+          "model_version": "mk1-sot-team-l61-nb-xi0.004-r20_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "sot",
+            "xi": 0.004,
+            "ridge": 20.0
+          },
+          "family": "negbin"
+        },
+        "cards_total": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-card-tot-l61-po-xi0.002-r100_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.002,
+            "ridge": 100.0
+          },
+          "family": "poisson"
+        },
+        "cards_total_referee": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-card-tot-ref-l61-po-xi0.002-r100-ref1000_t2023-2024",
+          "spec": {
+            "kind": "count",
+            "stat": "cards",
+            "xi": 0.002,
+            "ridge": 100.0,
+            "ref_ridge": 1000.0
+          },
+          "family": "poisson"
+        },
+        "first_half_result": {
+          "approved": true,
+          "reasons": [],
+          "model_version": "mk1-ht-1x2-l61-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        },
+        "first_half_goals": {
+          "approved": false,
+          "reasons": [
+            "log loss no mejora con claridad (IC -0.0032 a +0.0226)",
+            "la distribución no mejora con claridad (IC -0.0092 a +0.0255)"
+          ],
+          "model_version": "mk1-ht-goals-l61-ftdc-xi0.003-r5-n0.4_t2023-2024",
+          "spec": {
+            "kind": "ft_scaled",
+            "dc": {
+              "xi": 0.003,
+              "ridge": 5.0,
+              "newcomer_prior": 0.4
+            }
+          },
+          "family": null
+        }
+      }
+    }
+  }
+}

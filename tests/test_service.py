@@ -121,16 +121,16 @@ NEW_DC_FIELDS = {"score_matrix", "totals", "team_totals", "double_chance", "clea
 
 def test_forma_de_la_respuesta_no_cambia(client):
     """Los campos que lee el backend (model-service.types.ts) siguen iguales;
-    `main`, `history.csv_matches`, `response_schema_version` y los campos
-    nuevos de `dixon_coles` son nuevos y opcionales."""
+    `main`, `history.csv_matches`, `response_schema_version`, los campos
+    nuevos de `dixon_coles` y `extra_markets` son nuevos y opcionales."""
     body = client.post("/predictions", json={"fixture_ids": [FINAL_2025]}).json()
     assert set(body) == {"model_version", "response_schema_version", "predictions", "errors"}
-    assert body["response_schema_version"] == 2
+    assert body["response_schema_version"] == 3
     p = body["predictions"][0]
     assert {"fixture_id", "kickoff_at", "status", "home_team", "away_team", "model_version", "history", "elo",
             "dixon_coles", "market", "intervals"} <= set(p)
     assert set(p) - {"fixture_id", "kickoff_at", "status", "home_team", "away_team", "model_version", "history",
-                     "elo", "dixon_coles", "market", "intervals"} <= {"main"}
+                     "elo", "dixon_coles", "market", "intervals"} <= {"main", "extra_markets"}
     assert set(p["elo"]) == {"home", "draw", "away"}
     old_dc = {"home", "draw", "away", "expected_goals", "over_2_5", "btts", "top_scores"}
     assert old_dc <= set(p["dixon_coles"])
