@@ -6,9 +6,11 @@ league_api_id,league,csv_name,db_team_id,db_name
 39,Premier League,Brighton,28,Brighton
 39,Premier League,Burnley,40,Burnley
 39,Premier League,Chelsea,35,Chelsea
+39,Premier League,Coventry,143,Coventry
 39,Premier League,Crystal Palace,34,Crystal Palace
 39,Premier League,Everton,27,Everton
 39,Premier League,Fulham,20,Fulham
+39,Premier League,Hull,144,Hull City
 39,Premier League,Ipswich,21,Ipswich
 39,Premier League,Leeds,39,Leeds
 39,Premier League,Leicester,37,Leicester
@@ -20,6 +22,7 @@ league_api_id,league,csv_name,db_team_id,db_name
 39,Premier League,Nott'm Forest,29,Nottingham Forest
 39,Premier League,Sheffield United,42,Sheffield Utd
 39,Premier League,Southampton,24,Southampton
+39,Premier League,Sunderland,142,Sunderland
 39,Premier League,Tottenham,38,Tottenham
 39,Premier League,West Ham,31,West Ham
 39,Premier League,Wolves,26,Wolves
@@ -36,11 +39,15 @@ league_api_id,league,csv_name,db_team_id,db_name
 140,La Liga,Getafe,59,Getafe
 140,La Liga,Girona,54,Girona
 140,La Liga,Granada,65,Granada CF
+140,La Liga,La Coruna,148,Deportivo La Coruna
 140,La Liga,Las Palmas,63,Las Palmas
 140,La Liga,Leganes,66,Leganes
+140,La Liga,Levante,146,Levante
+140,La Liga,Malaga,149,Malaga
 140,La Liga,Mallorca,58,Mallorca
 140,La Liga,Osasuna,43,Osasuna
 140,La Liga,Real Madrid,56,Real Madrid
+140,La Liga,Santander,147,Racing Santander
 140,La Liga,Sevilla,44,Sevilla
 140,La Liga,Sociedad,52,Real Sociedad
 140,La Liga,Valencia,53,Valencia
@@ -79,15 +86,18 @@ league_api_id,league,csv_name,db_team_id,db_name
 78,Bundesliga,Darmstadt,139,SV Darmstadt 98
 78,Bundesliga,Dortmund,105,Borussia Dortmund
 78,Bundesliga,Ein Frankfurt,93,Eintracht Frankfurt
+78,Bundesliga,Elversberg,115,SV Elversberg
 78,Bundesliga,FC Koln,109,1. FC Köln
 78,Bundesliga,Freiburg,100,SC Freiburg
+78,Bundesliga,Hamburg,111,Hamburger SV
 78,Bundesliga,Heidenheim,114,1. FC Heidenheim
-78,Bundesliga,Hertha,104,Hertha Berlin
+78,Bundesliga,Hertha,104,Hertha BSC
 78,Bundesliga,Hoffenheim,98,1899 Hoffenheim
 78,Bundesliga,Holstein Kiel,112,Holstein Kiel
 78,Bundesliga,Leverkusen,106,Bayer Leverkusen
 78,Bundesliga,M'gladbach,97,Borussia Mönchengladbach
 78,Bundesliga,Mainz,102,FSV Mainz 05
+78,Bundesliga,Paderborn,151,SC Paderborn 07
 78,Bundesliga,RB Leipzig,108,RB Leipzig
 78,Bundesliga,Schalke 04,110,FC Schalke 04
 78,Bundesliga,St Pauli,113,FC St. Pauli
@@ -101,6 +111,7 @@ league_api_id,league,csv_name,db_team_id,db_name
 61,Ligue 1,Brest,131,Stade Brestois 29
 61,Ligue 1,Clermont,120,Clermont Foot
 61,Ligue 1,Le Havre,136,Le Havre
+61,Ligue 1,Le Mans,153,Le Mans
 61,Ligue 1,Lens,130,Lens
 61,Ligue 1,Lille,126,Lille
 61,Ligue 1,Lorient,133,Lorient
@@ -111,6 +122,7 @@ league_api_id,league,csv_name,db_team_id,db_name
 61,Ligue 1,Montpellier,128,Montpellier
 61,Ligue 1,Nantes,125,Nantes
 61,Ligue 1,Nice,123,Nice
+61,Ligue 1,Paris FC,152,Paris FC
 61,Ligue 1,Paris SG,121,Paris Saint Germain
 61,Ligue 1,Reims,135,Reims
 61,Ligue 1,Rennes,132,Rennes

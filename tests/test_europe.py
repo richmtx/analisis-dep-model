@@ -1,6 +1,7 @@
 """Pruebas de las ligas europeas y de que Liga MX no cambió. Las que no
 necesitan MySQL corren siempre; las demás se omiten si MySQL no está disponible."""
 import json
+import logging
 from pathlib import Path
 
 import pandas as pd
@@ -8,9 +9,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from analisis_model.config import PARAMS_EUROPE_FILE
-from analisis_model.data import load_teams
+from analisis_model.data import LIGA_MX_API_ID, load_matches, load_teams
 from analisis_model.db import get_engine
+from analisis_model.market import TEAM_MAP_FILE, current_team_map, load_team_table, team_name_mismatches
 from analisis_model.europe import (
+    EUROPE_TEAM_MAP_FILE,
     LEAGUES,
     SEASON_DIRS,
     UnmappedTeamError,
@@ -25,7 +28,7 @@ from analisis_model.service import LeagueRouter, Predictor, create_app, europe_p
 
 GOLDEN = Path(__file__).parent / "data" / "ligamx_golden.json"
 EUROPE_PRED = PARAMS_EUROPE_FILE.parent / "europe-predictions-2024.csv"
-# Partidos que no son de liga regular en MySQL (promoción y desempate).
+# Partidos que no son de liga regular en MySQL (promoción y desempate), temporadas 2022–2024.
 EXCLUDED = {39: 0, 140: 0, 135: 1, 78: 6, 61: 4}
 TOL = 1e-4  # la evaluación arranca Dixon-Coles desde el ajuste del día anterior; el servicio, desde cero
 
@@ -70,19 +73,137 @@ def test_nombre_sin_mapa_detiene():
         map_league_teams(load_league_odds(39), tm, 39)
 
 
+HERTHA_ID = 104
+
+
+def _teams_from(table: pd.DataFrame) -> pd.DataFrame:
+    """Tabla teams falsa (id, name) con los nombres del mapa."""
+    return pd.DataFrame({"id": table["db_team_id"], "name": table["db_name"]})
+
+
+@pytest.mark.parametrize("which", ["europe", "ligamx"])
+def test_nombre_distinto_con_mismo_id_solo_avisa(which, caplog):
+    """El backend renombró un equipo (Hertha Berlin → Hertha BSC): el id sigue
+    existiendo, así que el mapa se carga, se avisa en el log y la función de
+    validación lo devuelve en la lista."""
+    if which == "europe":
+        path, table = EUROPE_TEAM_MAP_FILE, load_europe_team_table()
+        loader = load_europe_team_table
+    else:
+        path, table = TEAM_MAP_FILE, load_team_table()
+        table = table[table["historical"] == 0]
+        loader = load_team_table
+    teams = _teams_from(table)
+    tid = HERTHA_ID if which == "europe" else int(teams["id"].iloc[0])
+    old = teams.loc[teams["id"] == tid, "name"].iloc[0]
+    teams.loc[teams["id"] == tid, "name"] = "Nombre Nuevo FC"
+
+    with caplog.at_level(logging.WARNING, logger="analisis_model.teams"):
+        loaded = loader(path, db_teams=teams)  # no lanza
+    assert len(loaded) >= len(table)
+    assert any("Nombre Nuevo FC" in r.getMessage() for r in caplog.records)
+    mism = team_name_mismatches(table, teams, path)
+    assert [(m["db_team_id"], m["map_name"], m["db_name"]) for m in mism] == [(tid, old, "Nombre Nuevo FC")]
+
+
+@pytest.mark.parametrize("which", ["europe", "ligamx"])
+def test_id_inexistente_en_teams_detiene(which):
+    if which == "europe":
+        path, table, loader = EUROPE_TEAM_MAP_FILE, load_europe_team_table(), load_europe_team_table
+    else:
+        path, loader = TEAM_MAP_FILE, load_team_table
+        table = load_team_table()
+        table = table[table["historical"] == 0]
+    teams = _teams_from(table)
+    gone = int(teams["id"].iloc[0])
+    with pytest.raises(ValueError, match="no existen en la tabla teams"):
+        loader(path, db_teams=teams[teams["id"] != gone])
+
+
+@needs_db
+@needs_params
+def test_servicio_arranca_con_nombre_viejo_en_el_mapa(tmp_path, caplog):
+    """Caso real: el mapa dice «Hertha Berlin» y teams dice otra cosa. El
+    servicio arranca, avisa en el log, lo lista en /health y la Bundesliga
+    conserva su mercado (el mapa se usa por id)."""
+    tm = pd.read_csv(EUROPE_TEAM_MAP_FILE)
+    db_name = load_teams().set_index("id").loc[HERTHA_ID, "name"]
+    tm.loc[tm["db_team_id"] == HERTHA_ID, "db_name"] = "Hertha Berlin"
+    assert db_name != "Hertha Berlin"
+    stale = tmp_path / "team_map.csv"
+    tm.to_csv(stale, index=False)
+
+    with caplog.at_level(logging.WARNING, logger="analisis_model.teams"):
+        with TestClient(create_app(europe_team_map_path=stale)) as c:
+            health = c.get("/health").json()
+
+    assert any("Hertha Berlin" in r.getMessage() for r in caplog.records if r.levelno == logging.WARNING)
+    hertha = [m for m in health["team_name_mismatches"] if m["db_team_id"] == HERTHA_ID]
+    assert [{k: v for k, v in m.items() if k != "map"} for m in hertha] == [
+        {"league": "Bundesliga", "csv_name": "Hertha", "db_team_id": HERTHA_ID,
+         "map_name": "Hertha Berlin", "db_name": db_name}]
+    assert health["europe"]["market"]["team_name_mismatches"] == hertha
+    assert health["europe"]["market"]["leagues"]["78"]["error"] is None
+    bundesliga = [l for l in health["supported_leagues"] if l["api_football_id"] == 78][0]
+    assert bundesliga["market"] is True
+
+
+@needs_db
+def test_mapas_reales_coinciden_con_teams():
+    """Los mapas del repositorio están al día con la tabla teams."""
+    teams = load_teams()
+    cur = load_team_table()
+    assert team_name_mismatches(cur[cur["historical"] == 0], teams, TEAM_MAP_FILE) == []
+    assert team_name_mismatches(load_europe_team_table(), teams, EUROPE_TEAM_MAP_FILE) == []
+
+
+def _eval_seasons(df: pd.DataFrame) -> pd.DataFrame:
+    """Solo las temporadas de la evaluación (2022–2024); MySQL ya tiene más."""
+    return df[df["season"].isin(SEASON_DIRS)]
+
+
 @needs_db
 def test_mapa_cubre_todos_los_equipos_de_mysql(leagues):
-    table = load_europe_team_table(db_teams=load_teams())  # valida ids y nombres contra teams
+    """En las temporadas de la evaluación (2022–2024), cada liga tiene los
+    mismos equipos en MySQL y en sus CSV, y todos están en el mapa. El mapa
+    puede tener además ascendidos de temporadas posteriores."""
+    table = load_europe_team_table(db_teams=load_teams())  # valida que los ids existan en teams
     for lid, (reg, _) in leagues.items():
+        reg = _eval_seasons(reg)
         assert set(reg["season"]) == set(SEASON_DIRS)
         ids = set(reg["home_id"]) | set(reg["away_id"])
-        assert ids == set(table.loc[table["league_api_id"] == lid, "db_team_id"]), LEAGUES[lid]["name"]
+        csv_ids = set(map_league_teams(load_league_odds(lid), team_map_for(table, lid), lid)[["home_id", "away_id"]]
+                      .stack())
+        assert ids == csv_ids, LEAGUES[lid]["name"]  # mismos equipos en MySQL y en los CSV de 2022–2024
+        assert ids <= set(table.loc[table["league_api_id"] == lid, "db_team_id"]), LEAGUES[lid]["name"]
+
+
+@needs_db
+@pytest.mark.parametrize("lid", [LIGA_MX_API_ID, *LEAGUES])
+def test_mapa_cubre_la_temporada_actual(lid):
+    """Cada equipo de la temporada más reciente de MySQL tiene renglón en su
+    mapa (data/europe/team_map.csv o, para Liga MX, data/team_map.csv). Detecta
+    a tiempo un ascendido que falte: sin renglón, sus partidos no tienen mercado."""
+    if lid == LIGA_MX_API_ID:
+        matches = load_matches()
+        mapped = set(current_team_map(load_team_table()).values())
+        name = "Liga MX"
+    else:
+        matches = load_league(lid)[0]
+        mapped = set(team_map_for(load_europe_team_table(), lid).values())
+        name = LEAGUES[lid]["name"]
+    season = int(matches["season"].max())
+    cur = matches[matches["season"] == season]
+    teams = {**dict(zip(cur["home_id"], cur["home_name"])), **dict(zip(cur["away_id"], cur["away_name"]))}
+    missing = sorted(f"{teams[i]} ({i})" for i in set(teams) - mapped)
+    assert not missing, f"{name} {season}: equipos sin renglón en el mapa: {', '.join(missing)}"
 
 
 # ------------------------------------------------ promoción y desempate
 @needs_db
 def test_partidos_excluidos_por_ronda(leagues):
     for lid, (reg, excl) in leagues.items():
+        reg, excl = _eval_seasons(reg), _eval_seasons(excl)
         assert len(excl) == EXCLUDED[lid], LEAGUES[lid]["name"]
         assert reg["round"].str.match(r"^Regular Season - \d+$").all()
         assert not excl["round"].str.startswith("Regular Season").any()

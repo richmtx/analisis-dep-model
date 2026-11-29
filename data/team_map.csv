@@ -1,5 +1,6 @@
 csv_name,db_team_id,db_name,historical,csv_seasons
 Atl. San Luis,7,Atletico San Luis,0,
+Atlante,141,Atlante FC,0,
 Atlas,6,Atlas,0,
 Club America,8,Club America,0,
 Club Leon,16,Leon,0,
@@ -23,5 +24,5 @@ Veracruz,900003,Veracruz (histórico),1,
 Lobos BUAP,900004,Lobos BUAP (histórico),1,
 Dorados de Sinaloa,900005,Dorados de Sinaloa (histórico),1,
 Leones Negros,900006,Leones Negros (histórico),1,
-Atlante,900007,Atlante (histórico),1,
+Atlante,900007,Atlante (histórico),1,2012/2013;2013/2014
 Atl. San Luis,900008,San Luis FC (histórico),1,2012/2013

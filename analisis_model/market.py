@@ -8,12 +8,16 @@
   un nombre que no esté en el mapa se reporta.
 - Las probabilidades se obtienen con 1/cuota normalizado para que sumen 1.
 """
+import logging
 from datetime import timedelta
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 from .db import PROJECT_ROOT
+
+log = logging.getLogger("analisis_model.teams")
 
 DATA_DIR = PROJECT_ROOT / "data"
 ODDS_FILE = DATA_DIR / "MEX.csv"
@@ -40,6 +44,41 @@ def season_label(year: int) -> str:
 HISTORICAL_ID_MIN = 900_000
 
 
+def team_name_mismatches(tm: pd.DataFrame, db_teams: pd.DataFrame, path) -> list[dict]:
+    """Compara los renglones de un mapa de equipos (columnas db_team_id, db_name,
+    csv_name y opcionalmente league) con la tabla teams (id, name).
+
+    La identidad es db_team_id, que nunca cambia: si un id no existe en teams,
+    ValueError. El nombre sí puede cambiar (el backend lo actualiza al descargar
+    otras competiciones de API-Football), así que un nombre distinto con el
+    mismo id solo se devuelve en la lista, para avisar."""
+    chk = tm.merge(db_teams[["id", "name"]], left_on="db_team_id", right_on="id", how="left")
+    missing = chk[chk["id"].isna()]
+    if len(missing):
+        cols = [c for c in ("league", "csv_name", "db_team_id", "db_name") if c in missing]
+        raise ValueError(f"{path}: ids que no existen en la tabla teams:\n" + missing[cols].to_string(index=False))
+    bad = chk[chk["name"] != chk["db_name"]]
+    return [
+        {
+            "map": f"{Path(path).parent.name}/{Path(path).name}",
+            **({"league": r["league"]} if "league" in bad else {}),
+            "csv_name": r["csv_name"],
+            "db_team_id": int(r["db_team_id"]),
+            "map_name": r["db_name"],
+            "db_name": r["name"],
+        }
+        for _, r in bad.iterrows()
+    ]
+
+
+def warn_name_mismatches(mismatches: list[dict]) -> None:
+    for m in mismatches:
+        log.warning(
+            "%s: el equipo %d se llama «%s» en el mapa y «%s» en la tabla teams; se usa el id (actualiza db_name).",
+            m["map"], m["db_team_id"], m["map_name"], m["db_name"],
+        )
+
+
 def load_team_table(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) -> pd.DataFrame:
     """data/team_map.csv completo y validado.
 
@@ -52,8 +91,9 @@ def load_team_table(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) ->
       mismo nombre. Así «Atl. San Luis» de 2012/2013 (San Luis FC, desaparecido
       en 2013) no se confunde con el Atlético San Luis actual.
 
-    Si se pasa `db_teams` (id, name), verifica que cada equipo de MySQL exista con
-    el nombre anotado y que ningún id histórico exista en MySQL."""
+    Si se pasa `db_teams` (id, name), verifica que cada id de MySQL exista y que
+    ningún id histórico exista en MySQL (si no, ValueError). Un nombre distinto
+    con el mismo id solo es un aviso (ver team_name_mismatches)."""
     tm = pd.read_csv(path, encoding="utf-8", dtype={"csv_seasons": str})
     if "historical" not in tm:
         tm["historical"] = 0
@@ -68,13 +108,7 @@ def load_team_table(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) ->
     if (hist["db_team_id"] < HISTORICAL_ID_MIN).any() or (cur["db_team_id"] >= HISTORICAL_ID_MIN).any():
         raise ValueError(f"{path}: los ids históricos deben ser ≥ {HISTORICAL_ID_MIN} y los de MySQL menores.")
     if db_teams is not None:
-        chk = cur.merge(db_teams, left_on="db_team_id", right_on="id", how="left")
-        bad = chk[chk["name"] != chk["db_name"]]
-        if len(bad):
-            raise ValueError(
-                f"{path} no coincide con la tabla teams:\n"
-                + bad[["csv_name", "db_team_id", "db_name", "name"]].to_string(index=False)
-            )
+        warn_name_mismatches(team_name_mismatches(cur, db_teams, path))
         clash = hist[hist["db_team_id"].isin(db_teams["id"])]
         if len(clash):
             raise ValueError(f"{path}: ids históricos que ya existen en MySQL: {clash['db_team_id'].tolist()}")
@@ -84,8 +118,12 @@ def load_team_table(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) ->
 def load_team_map(path=TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) -> dict[str, int]:
     """{nombre en el CSV: id} con los renglones sin restricción de temporada
     (los que valen para las temporadas actuales). Valida igual que load_team_table."""
-    tm = load_team_table(path, db_teams)
-    tm = tm[tm["csv_seasons"] == ""]
+    return current_team_map(load_team_table(path, db_teams))
+
+
+def current_team_map(table: pd.DataFrame) -> dict[str, int]:
+    """{nombre en el CSV: id} de un load_team_table, sin restricción de temporada."""
+    tm = table[table["csv_seasons"] == ""]
     return dict(zip(tm["csv_name"], tm["db_team_id"].astype(int)))
 
 

@@ -23,7 +23,15 @@ import numpy as np
 import pandas as pd
 
 from .data import LOCAL_TZ, load_matches
-from .market import AVERAGE_CLOSING, DATA_DIR, PINNACLE_CLOSING, nearest_by_date, remove_margin
+from .market import (
+    AVERAGE_CLOSING,
+    DATA_DIR,
+    PINNACLE_CLOSING,
+    nearest_by_date,
+    remove_margin,
+    team_name_mismatches,
+    warn_name_mismatches,
+)
 
 EUROPE_DIR = DATA_DIR / "europe"
 EUROPE_TEAM_MAP_FILE = EUROPE_DIR / "team_map.csv"
@@ -75,7 +83,9 @@ def load_league(league_api_id: int, loader=load_matches) -> tuple[pd.DataFrame, 
 # --------------------------------------------------------------- mapa de equipos
 def load_europe_team_table(path=EUROPE_TEAM_MAP_FILE, db_teams: pd.DataFrame | None = None) -> pd.DataFrame:
     """data/europe/team_map.csv validado: (liga, nombre) únicos, cada id en una
-    sola liga y, si se pasa `db_teams` (id, name), ids y nombres iguales a MySQL."""
+    sola liga y, si se pasa `db_teams` (id, name), cada id existe en MySQL
+    (si no, ValueError). Un nombre distinto con el mismo id solo es un aviso
+    en el log (ver market.team_name_mismatches)."""
     tm = pd.read_csv(path, encoding="utf-8")
     need = {"league_api_id", "league", "csv_name", "db_team_id", "db_name"}
     if not need <= set(tm.columns):
@@ -88,11 +98,7 @@ def load_europe_team_table(path=EUROPE_TEAM_MAP_FILE, db_teams: pd.DataFrame | N
     if unknown:
         raise ValueError(f"{path} tiene ligas desconocidas: {sorted(unknown)}")
     if db_teams is not None:
-        chk = tm.merge(db_teams, left_on="db_team_id", right_on="id", how="left")
-        bad = chk[chk["name"] != chk["db_name"]]
-        if len(bad):
-            raise ValueError(f"{path} no coincide con la tabla teams:\n"
-                             + bad[["league", "csv_name", "db_team_id", "db_name", "name"]].to_string(index=False))
+        warn_name_mismatches(team_name_mismatches(tm, db_teams, path))
     return tm
 
 

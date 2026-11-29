@@ -313,8 +313,8 @@ def build_report(csv, db, pairs, un_csv, un_db, bad_goals, no_pred, ok, comp, so
              "UTC+0 en invierno). Por eso la fecha del CSV suele ser el día siguiente a la fecha local de México en los "
              "partidos nocturnos, y el emparejamiento usa una tolerancia de ±1 día.")
     L.append("- **Equipos**: `data/team_map.csv` traduce explícitamente los 18 nombres del CSV de esta temporada a `teams.id` de MySQL. "
-             "El script se detiene si aparece un nombre que no esté en el mapa o si el id y el nombre no coinciden con "
-             "la tabla `teams`.")
+             "El script se detiene si aparece un nombre que no esté en el mapa o si un id del mapa no existe en "
+             "la tabla `teams`; si el id existe pero el nombre cambió, solo avisa (la identidad es el id).")
     L.append(f"- **Regla**: mismo local, mismo visitante y |fecha CSV − fecha local de México| ≤ 1 día; cada partido de "
              "MySQL se usa una sola vez. Después se verifica que los goles (tiempo regular) coincidan.")
     L.append(f"- **Predicciones de los modelos**: `reports/predictions-2024-v1.csv` tal como lo generó `run_backtest.py` "

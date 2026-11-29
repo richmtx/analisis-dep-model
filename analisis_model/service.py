@@ -58,7 +58,15 @@ from .europe import (
 )
 from .evaluation import fit_as_of
 from .history import HistoryLoader, add_phase_from_round
-from .market import ODDS_FILE, TEAM_MAP_FILE, MarketIndex, load_odds, load_team_map
+from .market import (
+    ODDS_FILE,
+    TEAM_MAP_FILE,
+    MarketIndex,
+    current_team_map,
+    load_odds,
+    load_team_table,
+    team_name_mismatches,
+)
 from .models import DixonColesModel, EloModel
 
 log = logging.getLogger("analisis_model.service")
@@ -353,14 +361,17 @@ def build_europe_markets(team_map_path=EUROPE_TEAM_MAP_FILE) -> tuple[dict, dict
     """Pinnacle al cierre de data/europe/ para cada liga. Si un nombre del CSV
     no está en data/europe/team_map.csv esa liga queda sin mercado
     (market: null), con aviso en el log y en /health; no se adivina."""
-    status = {"validated": False, "validation_error": None, "leagues": {}}
+    status = {"validated": False, "validation_error": None, "team_name_mismatches": [], "leagues": {}}
     try:
         db_teams = load_teams()
     except Exception as e:
         status["validation_error"] = f"MySQL no disponible al arrancar: {e.__class__.__name__}"
         db_teams = None
+    # se detiene solo si un db_team_id no existe en teams; un nombre distinto es aviso
     table = load_europe_team_table(team_map_path, db_teams=db_teams)
-    status["validated"] = db_teams is not None
+    if db_teams is not None:
+        status["validated"] = True
+        status["team_name_mismatches"] = team_name_mismatches(table, db_teams, team_map_path)
     markets = {}
     for lid in LEAGUES:
         try:
@@ -384,22 +395,25 @@ def load_params_file() -> dict | None:
 
 def build_market(odds_path=ODDS_FILE, team_map_path=TEAM_MAP_FILE) -> tuple[MarketIndex, dict]:
     """Carga MEX.csv y team_map.csv una vez. Si MySQL responde, valida que cada
-    id y nombre del mapa coincidan con la tabla teams.
+    id del mapa exista en la tabla teams (si no, no arranca). Un nombre distinto
+    con el mismo id solo se avisa en el log y en /health (team_name_mismatches).
 
     Los partidos del CSV con un equipo que no está en el mapa se ignoran (esos
     partidos devuelven market: null); los nombres faltantes se registran como
     aviso en el log y se muestran en /health. No se adivina ninguna equivalencia."""
     odds = load_odds(odds_path)
-    status = {"validated": False, "validation_error": None}
+    status = {"validated": False, "validation_error": None, "team_name_mismatches": []}
     try:
         db_teams = load_teams()
     except Exception as e:  # MySQL caído al arrancar: se carga sin validar
         status["validation_error"] = f"MySQL no disponible al arrancar: {e.__class__.__name__}"
-        team_map = load_team_map(team_map_path)
+        table = load_team_table(team_map_path)
     else:
-        team_map = load_team_map(team_map_path, db_teams=db_teams)
+        table = load_team_table(team_map_path, db_teams=db_teams)
         status["validated"] = True
-    index = MarketIndex(odds, team_map)
+        current = table[table["historical"] == 0]
+        status["team_name_mismatches"] = team_name_mismatches(current, db_teams, team_map_path)
+    index = MarketIndex(odds, current_team_map(table))
     if index.unmapped_names:
         log.warning(
             "MEX.csv: %d partidos ignorados porque estos equipos no están en %s: %s. "
@@ -468,6 +482,9 @@ def create_app(
         eu = request.app.state.europe_params
         ok = db["ok"] and params is not None
         names = {LIGA_MX_API_ID: "Liga MX", **{k: v["name"] for k, v in LEAGUES.items()}}
+        eu_status = request.app.state.europe_market_status
+        mismatches = (request.app.state.market_status.get("team_name_mismatches", [])
+                      + (eu_status.get("team_name_mismatches", []) if eu_status else []))
         return {
             "status": "ok" if ok else "degraded",
             "database": db,
@@ -480,6 +497,9 @@ def create_app(
             "model_version": model_version(params) if params else None,  # Liga MX (lo que lee el backend)
             "main_model": params.get("main") if params and params.get("version") == 2 else None,
             "market": request.app.state.market_status,
+            # nuevo: equipos de los mapas (Liga MX y Europa) cuyo db_name ya no es el
+            # nombre de la tabla teams; se usan por id, pero hay que actualizar el mapa
+            "team_name_mismatches": mismatches,
             # nuevo: ligas con modelo y la versión de cada una
             "supported_leagues": [
                 {"api_football_id": lid, "name": names.get(lid, str(lid)), "model_version": p.version,
