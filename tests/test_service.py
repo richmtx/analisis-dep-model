@@ -116,16 +116,27 @@ def test_version_2_coincide_con_la_evaluacion_final(matches):
     assert got[FINAL_2025]["main"]["playoff"] is True  # la final es de liguilla
 
 
+NEW_DC_FIELDS = {"score_matrix", "totals", "team_totals", "double_chance", "clean_sheet", "margin"}
+
+
 def test_forma_de_la_respuesta_no_cambia(client):
     """Los campos que lee el backend (model-service.types.ts) siguen iguales;
-    `main` y `history.csv_matches` son nuevos y opcionales."""
-    p = client.post("/predictions", json={"fixture_ids": [FINAL_2025]}).json()["predictions"][0]
+    `main`, `history.csv_matches`, `response_schema_version` y los campos
+    nuevos de `dixon_coles` son nuevos y opcionales."""
+    body = client.post("/predictions", json={"fixture_ids": [FINAL_2025]}).json()
+    assert set(body) == {"model_version", "response_schema_version", "predictions", "errors"}
+    assert body["response_schema_version"] == 2
+    p = body["predictions"][0]
     assert {"fixture_id", "kickoff_at", "status", "home_team", "away_team", "model_version", "history", "elo",
             "dixon_coles", "market", "intervals"} <= set(p)
     assert set(p) - {"fixture_id", "kickoff_at", "status", "home_team", "away_team", "model_version", "history",
                      "elo", "dixon_coles", "market", "intervals"} <= {"main"}
     assert set(p["elo"]) == {"home", "draw", "away"}
-    assert {"home", "draw", "away", "expected_goals", "over_2_5", "btts", "top_scores"} == set(p["dixon_coles"])
+    old_dc = {"home", "draw", "away", "expected_goals", "over_2_5", "btts", "top_scores"}
+    assert old_dc <= set(p["dixon_coles"])
+    assert set(p["dixon_coles"]) - old_dc == NEW_DC_FIELDS  # nuevos y opcionales (response_schema_version 2)
+    assert set(p["dixon_coles"]["expected_goals"]) == {"home", "away"}
+    assert all(set(s) == {"home", "away", "probability"} for s in p["dixon_coles"]["top_scores"])
     assert set(p["history"]) == {"cutoff_date", "matches", "last_match_date", "csv_matches"}
     assert set(p["market"]) == {"source", "home", "draw", "away", "margin", "odds"}
     assert len(p["model_version"]) <= 100
@@ -235,3 +246,24 @@ def test_compare_market_se_detiene_si_falta_un_equipo():
     team_map = {k: v for k, v in load_team_map().items() if k != "Toluca"}
     with pytest.raises(SystemExit):
         compare_market.pair_matches(csv, pd.DataFrame(), team_map)
+
+
+def test_analisis_completo_coherente(client, matches):
+    """Los campos nuevos de dixon_coles salen de la misma matriz: coinciden con
+    home/draw/away, over_2_5 y btts que ya existían, y la cuadrícula + other suma 1."""
+    picks = _picks(matches)
+    body = client.post("/predictions", json={"fixture_ids": picks["api_fixture_id"].tolist()}).json()
+    assert body["errors"] == [] and len(body["predictions"]) == 3
+    for p in body["predictions"]:
+        dc = p["dixon_coles"]
+        grid = dc["score_matrix"]["probabilities"]
+        assert len(grid) == 6 and all(len(r) == 6 for r in grid)
+        cells = [(i, j, grid[i][j]) for i in range(6) for j in range(6)]
+        assert sum(v for *_, v in cells) + dc["score_matrix"]["other"] == pytest.approx(1, abs=1e-12)
+        # la cuadrícula llega a 5 goles; lo demás está en other
+        assert sum(v for i, j, v in cells if i > j) == pytest.approx(dc["home"], abs=dc["score_matrix"]["other"] + 1e-12)
+        assert dc["totals"]["over_2_5"] == pytest.approx(dc["over_2_5"], abs=1e-12)
+        assert dc["margin"]["draw"] == pytest.approx(dc["draw"], abs=1e-12)
+        assert dc["double_chance"]["home_or_draw"] == pytest.approx(dc["home"] + dc["draw"], abs=1e-12)
+        assert dc["clean_sheet"]["home"] == pytest.approx(dc["team_totals"]["away"]["0"], abs=1e-12)
+        assert p["elo"].keys() == {"home", "draw", "away"}

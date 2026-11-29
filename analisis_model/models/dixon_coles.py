@@ -38,6 +38,65 @@ from scipy.stats import poisson
 
 MAX_GOALS = 10
 NEWCOMER_FADE_MATCHES = 34
+GRID_GOALS = 5  # cuadrícula de marcadores exactos que se devuelve: 0..5 por equipo
+TOTAL_LINES = (0.5, 1.5, 2.5, 3.5, 4.5)
+
+
+def _line_key(line: float) -> str:
+    return str(line).replace(".", "_")
+
+
+def match_markets(m: np.ndarray, grid_goals: int = GRID_GOALS) -> dict:
+    """Mercados derivados de la matriz de marcadores `m` (la misma de predict,
+    normalizada a 1), así son coherentes con p_home, p_draw, p_away, over 2.5 y
+    btts: todo es una suma de celdas de `m`.
+
+    - score_matrix: P(local i, visitante j) para i, j = 0..grid_goals (filas =
+      local) y `other` = marcadores con más de grid_goals goles de algún equipo.
+    - totals: más y menos de cada línea de TOTAL_LINES.
+    - team_totals: goles de cada equipo (0, 1, 2, 3 o más).
+    - double_chance, clean_sheet y margin (diferencia local − visitante, de
+      «visitante por 3 o más» a «local por 3 o más»)."""
+    g = np.arange(m.shape[0])
+    total = g[:, None] + g[None, :]
+    diff = g[:, None] - g[None, :]
+    k = grid_goals + 1
+    grid = m[:k, :k]
+    p_home, p_draw, p_away = float(np.tril(m, -1).sum()), float(np.trace(m)), float(np.triu(m, 1).sum())
+    home_goals, away_goals = m.sum(axis=1), m.sum(axis=0)  # marginales de cada equipo
+
+    def team(p):
+        return {"0": float(p[0]), "1": float(p[1]), "2": float(p[2]), "3_plus": float(p[3:].sum())}
+
+    totals = {}
+    for line in TOTAL_LINES:
+        over = float(m[total > line].sum())
+        totals[f"over_{_line_key(line)}"] = over
+        totals[f"under_{_line_key(line)}"] = float(m[total < line].sum())
+    return {
+        "score_matrix": {
+            "max_goals": grid_goals,
+            "probabilities": [[float(v) for v in row] for row in grid],
+            "other": float(m.sum() - grid.sum()),
+        },
+        "totals": totals,
+        "team_totals": {"home": team(home_goals), "away": team(away_goals)},
+        "double_chance": {
+            "home_or_draw": p_home + p_draw,
+            "home_or_away": p_home + p_away,
+            "draw_or_away": p_draw + p_away,
+        },
+        "clean_sheet": {"home": float(away_goals[0]), "away": float(home_goals[0])},
+        "margin": {
+            "away_3_plus": float(m[diff <= -3].sum()),
+            "away_2": float(m[diff == -2].sum()),
+            "away_1": float(m[diff == -1].sum()),
+            "draw": float(m[diff == 0].sum()),
+            "home_1": float(m[diff == 1].sum()),
+            "home_2": float(m[diff == 2].sum()),
+            "home_3_plus": float(m[diff >= 3].sum()),
+        },
+    }
 
 
 class DixonColesModel:
@@ -228,14 +287,18 @@ class DixonColesModel:
         m[1, 1] *= 1 - rho
         return m / m.sum()
 
-    def predict(self, home_id: int, away_id: int, top_scores: int = 4, playoff: bool = False, **_) -> dict:
+    def predict(
+        self, home_id: int, away_id: int, top_scores: int = 4, playoff: bool = False, markets: bool = False, **_
+    ) -> dict:
+        """Probabilidades del partido. Con `markets=True` agrega `markets`
+        (match_markets de la misma matriz); las demás claves no cambian."""
         lam, nu = self.expected_goals(home_id, away_id, playoff)
         m = self.score_matrix(home_id, away_id, playoff)
         g = np.arange(m.shape[0])
         total = g[:, None] + g[None, :]
         flat = np.argsort(m, axis=None)[::-1][:top_scores]
         scores = [(int(i), int(j), float(m[i, j])) for i, j in zip(*np.unravel_index(flat, m.shape))]
-        return {
+        out = {
             "p_home": float(np.tril(m, -1).sum()),
             "p_draw": float(np.trace(m)),
             "p_away": float(np.triu(m, 1).sum()),
@@ -245,3 +308,6 @@ class DixonColesModel:
             "p_btts": float(m[1:, 1:].sum()),
             "top_scores": scores,
         }
+        if markets:
+            out["markets"] = match_markets(m)
+        return out

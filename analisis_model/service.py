@@ -74,6 +74,9 @@ log = logging.getLogger("analisis_model.service")
 MAX_FIXTURES_PER_CALL = 50
 CACHE_SIZE = 64
 TOP_SCORES = 4
+# Versión de la forma de la respuesta (no del modelo). 2: dixon_coles trae además
+# score_matrix, totals, team_totals, double_chance, clean_sheet y margin.
+RESPONSE_SCHEMA_VERSION = 2
 
 
 # ------------------------------------------------------------------ predicción
@@ -166,7 +169,8 @@ class Predictor:
         ids = list(dict.fromkeys(int(i) for i in api_fixture_ids))  # sin repetidos, en el mismo orden
         found = _found_fixtures(self.fixtures_loader, ids)
         predictions, errors = self.predict_found(ids, found)
-        return {"model_version": self.version, "predictions": predictions, "errors": errors}
+        return {"model_version": self.version, "response_schema_version": RESPONSE_SCHEMA_VERSION,
+                "predictions": predictions, "errors": errors}
 
     def predict_found(self, ids: list[int], found: dict) -> tuple[list[dict], list[dict]]:
         """Predicciones y errores de `ids` (partidos ya leídos en `found`)."""
@@ -219,7 +223,7 @@ class Predictor:
         home_id, away_id = int(f.home_id), int(f.away_id)
         playoff = bool(f.playoff)
         e = day.elo.predict(home_id, away_id, playoff=playoff)
-        d = day.dc.predict(home_id, away_id, top_scores=TOP_SCORES, playoff=playoff)
+        d = day.dc.predict(home_id, away_id, top_scores=TOP_SCORES, playoff=playoff, markets=True)
         market = self.market.lookup(home_id, away_id, f.date) if self.market is not None else None
         out = {
             "fixture_id": int(f.api_fixture_id),
@@ -243,6 +247,8 @@ class Predictor:
                 "over_2_5": d["p_over_2_5"],
                 "btts": d["p_btts"],
                 "top_scores": [{"home": h, "away": a, "probability": p} for h, a, p in d["top_scores"]],
+                # nuevos y opcionales (response_schema_version 2), de la misma matriz de marcadores
+                **d["markets"],
             },
             "market": market,
             "intervals": None,
@@ -346,6 +352,7 @@ class LeagueRouter:
             out.update({e["fixture_id"]: ("e", e) for e in errs})
         return {
             "model_version": self.version,
+            "response_schema_version": RESPONSE_SCHEMA_VERSION,
             "predictions": [out[i][1] for i in ids if out[i][0] == "p"],
             "errors": [out[i][1] for i in ids if out[i][0] == "e"],
         }

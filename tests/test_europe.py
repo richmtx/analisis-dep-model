@@ -378,10 +378,15 @@ def test_liga_mx_no_cambia():
     assert health["model_version"] == golden["health_model_version"]
     assert body["errors"] == golden["response"]["errors"] == []
 
+    # response_schema_version 2: campos nuevos y opcionales solo dentro de dixon_coles
+    assert body["response_schema_version"] == 2
+    new_dc = {"score_matrix", "totals", "team_totals", "double_chance", "clean_sheet", "margin"}
+
     def same(a, b, path=""):
         if isinstance(a, dict):
-            assert set(a) == set(b), path
-            for k in a:
+            extra = set(a) - set(b)
+            assert set(b) <= set(a) and (not extra or (path.endswith(".dixon_coles") and extra == new_dc)), path
+            for k in b:
                 same(a[k], b[k], f"{path}.{k}")
         elif isinstance(a, list):
             assert len(a) == len(b), path
