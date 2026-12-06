@@ -28,6 +28,10 @@ tiempo APROBADOS para su liga en la prueba final 2025
 (reports/mercados-aprobados.json, `run_mercados.py`). Un mercado no aprobado no
 aparece. Sin ese archivo, no hay `extra_markets`. Nada de lo anterior cambió.
 
+Desempeño del modelo: GET /performance devuelve reports/desempeno.json tal cual
+(lo escribe `run_desempeno.py`), leído una vez al arrancar. Sin el archivo, la
+ruta responde 503 con un mensaje claro y el resto del servicio sigue igual.
+
 Los modelos ajustados se guardan en memoria por fecha de corte: pedir varios
 partidos del mismo día ajusta Elo y Dixon-Coles una sola vez. La clave incluye
 una huella del historial, así que si el backend carga nuevos resultados o
@@ -86,6 +90,7 @@ TOP_SCORES = 4
 # score_matrix, totals, team_totals, double_chance, clean_sheet y margin.
 # 3: además extra_markets (mercados adicionales aprobados de la liga).
 RESPONSE_SCHEMA_VERSION = 3
+PERFORMANCE_FILE = PARAMS_FILE.parent / "desempeno.json"
 
 
 # ------------------------------------------------------------------ predicción
@@ -492,6 +497,18 @@ def build_market(odds_path=ODDS_FILE, team_map_path=TEAM_MAP_FILE) -> tuple[Mark
     return index, status
 
 
+def load_performance_file(path=PERFORMANCE_FILE) -> tuple[dict | None, str | None]:
+    """(contenido de reports/desempeno.json, error). Sin archivo o con un JSON
+    inválido devuelve (None, motivo) y el servicio arranca igual."""
+    if not path.exists():
+        return None, f"No existe {path.parent.name}/{path.name}; genéralo con: python run_desempeno.py"
+    try:
+        return json.loads(path.read_text(encoding="utf-8")), None
+    except (OSError, ValueError) as e:
+        log.exception("No se pudo leer %s", path)
+        return None, f"No se pudo leer {path.parent.name}/{path.name}: {e.__class__.__name__}"
+
+
 class PredictionRequest(BaseModel):
     fixture_ids: list[int] = Field(min_length=1, max_length=MAX_FIXTURES_PER_CALL, description="Ids de API-Football")
 
@@ -504,6 +521,7 @@ def create_app(
     europe_team_map_path=EUROPE_TEAM_MAP_FILE,
     extra_markets_path=APPROVED_FILE,
     extra_loader: Callable[[int], pd.DataFrame] | None = None,
+    performance_path=PERFORMANCE_FILE,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -538,6 +556,9 @@ def create_app(
                 if entry is not None:
                     p.extra = ExtraMarkets(lid, entry, loader=lambda lid=lid: loader(lid))
         app.state.predictors = predictors
+        app.state.performance, app.state.performance_error = load_performance_file(performance_path)
+        if app.state.performance is None:
+            log.warning("%s GET /performance responderá 503.", app.state.performance_error)
         app.state.predictor = LeagueRouter(predictors, fixtures_loader) if predictors else None
         if not predictors:
             log.warning("Sin parámetros: /predictions responderá 503.")
@@ -583,6 +604,13 @@ def create_app(
             ],
             # nuevo: mercados adicionales aprobados por liga (los únicos que devuelve extra_markets)
             "extra_markets": extra_markets_health(request.app.state.extra_approved, request.app.state.predictors),
+            # nuevo: datos de la página «Desempeño del modelo» (GET /performance)
+            "performance": {
+                "loaded": request.app.state.performance is not None,
+                "file": "reports/desempeno.json",
+                "generated_at": (request.app.state.performance or {}).get("generado"),
+                "error": request.app.state.performance_error,
+            },
             "europe": {
                 "params_loaded": eu is not None,
                 "file": "reports/params-europe.json",
@@ -590,6 +618,14 @@ def create_app(
                 "market": request.app.state.europe_market_status,
             },
         }
+
+    @app.get("/performance")
+    def performance(request: Request):
+        """reports/desempeno.json tal cual (run_desempeno.py), leído al arrancar."""
+        data = request.app.state.performance
+        if data is None:
+            raise HTTPException(503, request.app.state.performance_error)
+        return data
 
     @app.post("/predictions")
     def predictions(body: PredictionRequest, request: Request):

@@ -108,14 +108,19 @@ def team_map_for(table: pd.DataFrame, league_api_id: int) -> dict[str, int]:
 
 
 # ------------------------------------------------------------------- cuotas
-def load_league_odds(league_api_id: int, seasons=tuple(SEASON_DIRS), base_dir=EUROPE_DIR) -> pd.DataFrame:
+def load_league_odds(league_api_id: int, seasons=tuple(SEASON_DIRS), base_dir=EUROPE_DIR,
+                     season_dirs: dict | None = None) -> pd.DataFrame:
     """Los CSV de la liga en esas temporadas, con `season` (año de MySQL),
     csv_date, csv_datetime (hora del Reino Unido, sin zona), kickoff_utc y
-    date (fecha local de México, la misma regla de corte que MySQL)."""
+    date (fecha local de México, la misma regla de corte que MySQL).
+
+    `season_dirs` (opcional) reemplaza SEASON_DIRS; run_desempeno.py lo usa
+    para leer 2025/26 (data/europe/2526) sin cambiar lo que carga el servicio."""
     code = LEAGUES[int(league_api_id)]["code"]
+    dirs = SEASON_DIRS if season_dirs is None else season_dirs
     parts = []
     for s in seasons:
-        df = pd.read_csv(base_dir / SEASON_DIRS[s] / f"{code}.csv", encoding="utf-8-sig")
+        df = pd.read_csv(base_dir / dirs[s] / f"{code}.csv", encoding="utf-8-sig")
         df = df.loc[:, ~df.columns.str.startswith("Unnamed")].dropna(subset=["HomeTeam", "AwayTeam"])
         df["season"] = int(s)
         parts.append(df)

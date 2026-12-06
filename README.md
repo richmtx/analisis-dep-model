@@ -38,6 +38,10 @@ python run_mercados.py todo              # selección + prueba final + reports/m
 python run_mercados.py todo --repetir    # lo mismo, recalculando 2025 aunque ya se haya evaluado
 python run_mercados.py reporte           # solo vuelve a escribir reports/mercados-2025.md
 
+# Página «Desempeño del modelo»: reports/desempeno.json (lo sirve GET /performance)
+python run_desempeno.py              # usa predicciones guardadas; regenera solo las que faltan
+python run_desempeno.py --regenerar  # rehace las regeneradas (Liga MX 2023 y 2025, Europa 2025; ≈1 min)
+
 # Predicción Dixon-Coles de un partido
 python predict.py --equipos
 python predict.py "America" "Chivas" --fecha 2025-03-15
@@ -76,6 +80,11 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
   no aparece. `/health` trae `extra_markets.leagues` con los aprobados de cada liga.
 - Cada predicción usa solo partidos de días anteriores al del partido (`evaluation.fit_as_of`, la misma
   regla de la evaluación), con MySQL más el CSV de las temporadas anteriores a MySQL. Los modelos ajustados se guardan en memoria por fecha de corte.
+- `GET /performance`: `reports/desempeno.json` tal cual (`run_desempeno.py`), leído al arrancar: 1X2 contra Pinnacle
+  al cierre por liga y temporada (2023, 2024 y 2025, prueba final), desempeño por tamaño del desacuerdo con el mercado,
+  mercados nuevos de `reports/mercados-final-2025.json` y definiciones para la interfaz. Sin el archivo responde 503
+  con el motivo; `/health` trae `performance` (`loaded`, `generated_at`, `error`). Usa las cuotas de 2025/26 de
+  `data/europe/2526/`, que el servicio no carga para `/predictions`.
 - Documentación interactiva en http://127.0.0.1:8000/docs.
 
 ## Estructura
