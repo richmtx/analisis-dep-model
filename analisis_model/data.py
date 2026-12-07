@@ -89,6 +89,19 @@ def load_fixtures(api_fixture_ids: list[int]) -> pd.DataFrame:
     return _add_local_dates(df)
 
 
+_FIXTURES_BY_COMPETITION_SQL = text(
+    _FIXTURE_COLUMNS + " WHERE c.api_football_id = :competition ORDER BY f.kickoff_at, f.id"
+)
+
+
+def load_competition_fixtures(competition_api_id: int) -> pd.DataFrame:
+    """Todos los partidos de una competición, en cualquier estado (también los
+    que no se han jugado). Mismas columnas que load_fixtures."""
+    with get_engine().connect() as conn:
+        df = pd.read_sql(_FIXTURES_BY_COMPETITION_SQL, conn, params={"competition": int(competition_api_id)})
+    return _add_local_dates(df)
+
+
 def load_teams() -> pd.DataFrame:
     with get_engine().connect() as conn:
         return pd.read_sql(text("SELECT id, api_football_id, name FROM teams ORDER BY name"), conn)

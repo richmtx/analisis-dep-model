@@ -258,17 +258,26 @@ class DixonColesModel:
         *_, att, dfn, th = self._unpack(self.params)
         return pd.DataFrame({"team_id": self.teams, "attack": att, "defense": dfn, "team_home": th})
 
-    def expected_goals(self, home_id: int, away_id: int, playoff: bool = False) -> tuple[float, float]:
-        mu, home, _, home_po, mu_po, att, dfn, th = self._unpack(self.params)
+    @property
+    def mu(self) -> float:
+        return float(self.params[0])
+
+    def team_params(self, team_id: int) -> tuple[float, float, float]:
+        """(ataque, defensa, ventaja de local propia) con que el modelo predice a
+        ese equipo. Sin historial: fuerza promedio (0), o (−δ, +δ) si hay prior
+        de equipo nuevo."""
+        *_, att, dfn, th = self._unpack(self.params)
         idx = {t: i for i, t in enumerate(self.teams)}
-        # equipo sin historial: fuerza promedio (0), o la de un equipo nuevo si hay prior
+        if team_id in idx:
+            i = idx[team_id]
+            return float(att[i]), float(dfn[i]), float(th[i])
         d0 = self.newcomer_prior if self._newcomer_unseen else 0.0
+        return -d0, d0, 0.0
 
-        def get(t):
-            return (att[idx[t]], dfn[idx[t]], th[idx[t]]) if t in idx else (-d0, d0, 0.0)
-
-        ah, dh, hh = get(home_id)
-        aa, da, ha = get(away_id)
+    def expected_goals(self, home_id: int, away_id: int, playoff: bool = False) -> tuple[float, float]:
+        mu, home, _, home_po, mu_po, *_ = self._unpack(self.params)
+        ah, dh, hh = self.team_params(home_id)
+        aa, da, ha = self.team_params(away_id)
         g = 0.5 * (hh + ha)
         po = 1.0 if playoff else 0.0
         lam = np.exp(mu + home + ah + da + g + (home_po + mu_po) * po)

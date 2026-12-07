@@ -85,6 +85,14 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
   mercados nuevos de `reports/mercados-final-2025.json` y definiciones para la interfaz. Sin el archivo responde 503
   con el motivo; `/health` trae `performance` (`loaded`, `generated_at`, `error`). Usa las cuotas de 2025/26 de
   `data/europe/2526/`, que el servicio no carga para `/predictions`.
+- `GET /ratings?league=262&date=2026-12-06` (`date` opcional, por defecto hoy en México): fuerza de cada equipo de la
+  temporada actual de la liga según el modelo, con los partidos anteriores a `date`: Elo, ataque y defensa de
+  Dixon-Coles, goles esperados contra un rival promedio de local y de visitante, posición en cada medida, partidos
+  usados y marcas (`newly_promoted`, `few_matches`, `insufficient_history`). Sale del mismo ajuste que `/predictions`
+  para ese día. El modelo usa una sola ventaja de local por liga (`league.home_advantage`).
+- `GET /ratings/history?league=262&team=2295,2287` (uno o dos ids de API-Football): evolución cada 7 días en la
+  temporada actual; cada punto usa solo partidos anteriores a su fecha. `serve.py` la precalcula en segundo plano al
+  arrancar (≈10 s las seis ligas; estado en `/health` → `ratings`). Código en `analisis_model/ratings.py`.
 - Documentación interactiva en http://127.0.0.1:8000/docs.
 
 ## Estructura

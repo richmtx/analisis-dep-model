@@ -32,6 +32,10 @@ Desempeño del modelo: GET /performance devuelve reports/desempeno.json tal cual
 (lo escribe `run_desempeno.py`), leído una vez al arrancar. Sin el archivo, la
 ruta responde 503 con un mensaje claro y el resto del servicio sigue igual.
 
+Fuerza de cada equipo (página «Comparativa»): GET /ratings y GET
+/ratings/history (ver analisis_model/ratings.py). Salen de los mismos ajustes
+de /predictions; no hay modelos ni parámetros nuevos.
+
 Los modelos ajustados se guardan en memoria por fecha de corte: pedir varios
 partidos del mismo día ajusta Elo y Dixon-Coles una sola vez. La clave incluye
 una huella del historial, así que si el backend carga nuevos resultados o
@@ -43,6 +47,7 @@ import re
 import threading
 import time
 from collections import OrderedDict
+from datetime import datetime
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
 from typing import Callable
@@ -70,6 +75,7 @@ from .evaluation import fit_as_of
 from .extra_data import load_extra_matches, load_referees
 from .extra_markets import APPROVED_FILE, ExtraMarkets, load_approved
 from .history import HistoryLoader, add_phase_from_round
+from .ratings import RatingsError, RatingsService
 from .market import (
     ODDS_FILE,
     TEAM_MAP_FILE,
@@ -103,6 +109,30 @@ class FittedDay:
     last_history_date: pd.Timestamp | None
     team_matches: dict[int, int]
     seconds: float
+
+
+def fit_day(params: dict, matches: pd.DataFrame, date: pd.Timestamp, season: int) -> FittedDay:
+    """Elo y Dixon-Coles nuevos ajustados solo con los partidos de días
+    anteriores a `date` (evaluation.fit_as_of). Es el ajuste de /predictions;
+    /ratings y /ratings/history usan esta misma función."""
+    t0 = time.perf_counter()
+    elo, history = fit_as_of(EloModel(**params["elo"]), matches, date, season)
+    dc, _ = fit_as_of(DixonColesModel(**params["dixon_coles"]), matches, date, season)
+    counts = pd.concat([history["home_id"], history["away_id"]]).value_counts()
+    return FittedDay(
+        elo=elo,
+        dc=dc,
+        n_history=len(history),
+        n_csv=int((history["source"] == "csv").sum()) if "source" in history else 0,
+        last_history_date=history["date"].max() if len(history) else None,
+        team_matches={int(k): int(v) for k, v in counts.items()},
+        seconds=time.perf_counter() - t0,
+    )
+
+
+def history_fingerprint(history: pd.DataFrame) -> int:
+    """Huella del historial: cambia si se agrega o corrige cualquier partido."""
+    return _history_fingerprint(history)
 
 
 def _history_fingerprint(history: pd.DataFrame) -> int:
@@ -164,19 +194,7 @@ class Predictor:
             if hit is not None:
                 self._cache.move_to_end(key)
                 return hit
-            t0 = time.perf_counter()
-            elo, history = fit_as_of(EloModel(**self.params["elo"]), matches, date, season)
-            dc, _ = fit_as_of(DixonColesModel(**self.params["dixon_coles"]), matches, date, season)
-            counts = pd.concat([history["home_id"], history["away_id"]]).value_counts()
-            day = FittedDay(
-                elo=elo,
-                dc=dc,
-                n_history=len(history),
-                n_csv=int((history["source"] == "csv").sum()) if "source" in history else 0,
-                last_history_date=history["date"].max() if len(history) else None,
-                team_matches={int(k): int(v) for k, v in counts.items()},
-                seconds=time.perf_counter() - t0,
-            )
+            day = fit_day(self.params, matches, date, season)
             log.info("Modelos ajustados para %s con %d partidos en %.2f s", date.date(), len(history), day.seconds)
             self._cache[key] = day
             while len(self._cache) > self.cache_size:
@@ -522,6 +540,8 @@ def create_app(
     extra_markets_path=APPROVED_FILE,
     extra_loader: Callable[[int], pd.DataFrame] | None = None,
     performance_path=PERFORMANCE_FILE,
+    precompute_ratings: bool = False,
+    ratings_fixtures_loader: Callable[[int], pd.DataFrame] | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -557,12 +577,24 @@ def create_app(
                     p.extra = ExtraMarkets(lid, entry, loader=lambda lid=lid: loader(lid))
         app.state.predictors = predictors
         app.state.performance, app.state.performance_error = load_performance_file(performance_path)
+        names = {LIGA_MX_API_ID: "Liga MX", **{k: v["name"] for k, v in LEAGUES.items()}}
+        kw = {"fixtures_loader": ratings_fixtures_loader} if ratings_fixtures_loader is not None else {}
+        app.state.ratings = RatingsService(predictors, names, fit_day, history_fingerprint, **kw)
+        if precompute_ratings and predictors:
+            # la historia de la temporada actual se calcula en segundo plano; el servicio ya responde
+            worker = threading.Thread(target=app.state.ratings.precompute, name="ratings-precompute", daemon=True)
+            worker.start()
+        else:
+            worker = None
         if app.state.performance is None:
             log.warning("%s GET /performance responderá 503.", app.state.performance_error)
         app.state.predictor = LeagueRouter(predictors, fixtures_loader) if predictors else None
         if not predictors:
             log.warning("Sin parámetros: /predictions responderá 503.")
         yield
+        app.state.ratings.stop()
+        if worker is not None:
+            worker.join(timeout=10)
 
     app = FastAPI(title="analisis-dep-model", version="1.0", lifespan=lifespan)
 
@@ -604,6 +636,8 @@ def create_app(
             ],
             # nuevo: mercados adicionales aprobados por liga (los únicos que devuelve extra_markets)
             "extra_markets": extra_markets_health(request.app.state.extra_approved, request.app.state.predictors),
+            # nuevo: precálculo de /ratings/history (idle, running, ready o error)
+            "ratings": request.app.state.ratings.status,
             # nuevo: datos de la página «Desempeño del modelo» (GET /performance)
             "performance": {
                 "loaded": request.app.state.performance is not None,
@@ -618,6 +652,37 @@ def create_app(
                 "market": request.app.state.europe_market_status,
             },
         }
+
+    def _ratings_call(fn):
+        try:
+            return fn()
+        except RatingsError as e:
+            raise HTTPException(e.status, e.message) from e
+        except Exception as e:
+            log.exception("Error en ratings")
+            raise HTTPException(503, f"No se pudo leer MySQL o calcular los ratings: {e.__class__.__name__}") from e
+
+    @app.get("/ratings")
+    def ratings(request: Request, league: int, date: str | None = None):
+        """Fuerza de cada equipo de la temporada actual de la liga con los partidos
+        anteriores a `date` (YYYY-MM-DD, por defecto hoy en México)."""
+        d = None
+        if date is not None:
+            try:
+                d = pd.Timestamp(datetime.strptime(date, "%Y-%m-%d"))
+            except ValueError:
+                raise HTTPException(422, "date debe tener la forma YYYY-MM-DD.") from None
+        return _ratings_call(lambda: request.app.state.ratings.ratings(league, d))
+
+    @app.get("/ratings/history")
+    def ratings_history(request: Request, league: int, team: str):
+        """Evolución semanal en la temporada actual de uno o dos equipos (ids de
+        API-Football separados por coma)."""
+        try:
+            ids = [int(x) for x in team.split(",") if x.strip()]
+        except ValueError:
+            raise HTTPException(422, "team acepta uno o dos ids de API-Football separados por coma.") from None
+        return _ratings_call(lambda: request.app.state.ratings.history(league, ids))
 
     @app.get("/performance")
     def performance(request: Request):
@@ -641,4 +706,5 @@ def create_app(
     return app
 
 
-app = create_app()
+# serve.py: la historia de /ratings/history se precalcula en segundo plano al arrancar
+app = create_app(precompute_ratings=True)
