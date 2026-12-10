@@ -1,0 +1,136 @@
+{
+  "_nota": "Zonas y criterios de desempate de la página «Escenarios». VALORES A VERIFICAR: cambian cada temporada (lugares extra de la UEFA, campeones de copa, formato de la liga). Las posiciones son 1 = primer lugar. Zonas: champion (campeón o superlíder), champions_league, europa_league, conference_league, relegation_playoff (promoción o playoff de descenso), relegation (descenso directo); en Liga MX, liguilla y play_in. Una posición puede estar en varias zonas (el campeón también va a la Champions). Criterios de desempate disponibles: points, goal_difference, goals_for, away_goals_for, wins, h2h_points, h2h_goal_difference, h2h_goals_for, h2h_away_goals (h2h = solo los partidos entre los equipos empatados). Después del último criterio, el empate se resuelve por sorteo.",
+  "fuente": "Lugares: descripciones de la tabla de API-Football descargada el 2026-12-10 (tabla standings del backend) y reglamentos de cada liga según lo que se conoce a diciembre de 2026.",
+  "actualizado": "2026-12-10",
+  "leagues": {
+    "39": {
+      "name": "Premier League",
+      "enabled": true,
+      "season": 2026,
+      "season_label": "2026/27",
+      "teams": 20,
+      "verificar": true,
+      "zones": [
+        {"key": "champion", "label": "Campeón", "positions": [1]},
+        {"key": "champions_league", "label": "Champions League", "positions": [1, 2, 3, 4],
+         "nota": "Inglaterra puede ganar un quinto lugar por el coeficiente UEFA de la temporada (European Performance Spot); no se incluye."},
+        {"key": "europa_league", "label": "Europa League", "positions": [5],
+         "nota": "Puede cambiar según los campeones de la FA Cup y la EFL Cup."},
+        {"key": "conference_league", "label": "Conference League", "positions": [6],
+         "nota": "Depende de los campeones de la FA Cup y la EFL Cup; puede ser el 6.º, el 7.º o ninguno."},
+        {"key": "relegation", "label": "Descenso directo", "positions": [18, 19, 20]}
+      ],
+      "tiebreakers": ["points", "goal_difference", "goals_for", "h2h_points", "h2h_away_goals"],
+      "tiebreakers_text": "Puntos, diferencia de goles, goles a favor, puntos entre los empatados y goles de visitante entre los empatados.",
+      "tiebreakers_approximation": "Si el empate decide el título, el descenso o una plaza europea, el reglamento pide un partido de desempate; aquí se resuelve por sorteo."
+    },
+    "140": {
+      "name": "La Liga",
+      "enabled": true,
+      "season": 2026,
+      "season_label": "2026/27",
+      "teams": 20,
+      "verificar": true,
+      "zones": [
+        {"key": "champion", "label": "Campeón", "positions": [1]},
+        {"key": "champions_league", "label": "Champions League", "positions": [1, 2, 3, 4],
+         "nota": "España puede ganar un quinto lugar por el coeficiente UEFA de la temporada; no se incluye."},
+        {"key": "europa_league", "label": "Europa League", "positions": [5],
+         "nota": "Puede cambiar según el campeón de la Copa del Rey."},
+        {"key": "conference_league", "label": "Conference League", "positions": [6],
+         "nota": "Puede cambiar según el campeón de la Copa del Rey."},
+        {"key": "relegation", "label": "Descenso directo", "positions": [18, 19, 20]}
+      ],
+      "tiebreakers": ["points", "h2h_points", "h2h_goal_difference", "goal_difference", "goals_for"],
+      "tiebreakers_text": "Puntos, puntos entre los empatados, diferencia de goles entre los empatados, diferencia de goles general y goles a favor.",
+      "tiebreakers_approximation": "Con tres o más empatados, el reglamento vuelve a aplicar los criterios de enfrentamiento directo solo entre los que siguen empatados; aquí se calculan una vez entre los que siguen empatados en todos los criterios anteriores. El juego limpio (fair play) no se modela: lo reemplaza un sorteo."
+    },
+    "135": {
+      "name": "Serie A",
+      "enabled": true,
+      "season": 2026,
+      "season_label": "2026/27",
+      "teams": 20,
+      "verificar": true,
+      "zones": [
+        {"key": "champion", "label": "Campeón", "positions": [1]},
+        {"key": "champions_league", "label": "Champions League", "positions": [1, 2, 3, 4],
+         "nota": "Italia puede ganar un quinto lugar por el coeficiente UEFA de la temporada; no se incluye."},
+        {"key": "europa_league", "label": "Europa League", "positions": [5],
+         "nota": "Puede cambiar según el campeón de la Coppa Italia."},
+        {"key": "conference_league", "label": "Conference League", "positions": [6],
+         "nota": "Previa de la Conference League; puede cambiar según el campeón de la Coppa Italia."},
+        {"key": "relegation", "label": "Descenso directo", "positions": [18, 19, 20]}
+      ],
+      "tiebreakers": ["points", "h2h_points", "h2h_goal_difference", "goal_difference", "goals_for"],
+      "tiebreakers_text": "Puntos, puntos entre los empatados, diferencia de goles entre los empatados, diferencia de goles general y goles a favor.",
+      "tiebreakers_approximation": "Si dos equipos empatan en puntos por el título o por el último lugar de salvación, el reglamento de las últimas temporadas pide un partido de desempate (spareggio); no se simula y se usan los criterios de la tabla. Revisar si sigue vigente en 2026/27."
+    },
+    "78": {
+      "name": "Bundesliga",
+      "enabled": true,
+      "season": 2026,
+      "season_label": "2026/27",
+      "teams": 18,
+      "verificar": true,
+      "zones": [
+        {"key": "champion", "label": "Campeón", "positions": [1]},
+        {"key": "champions_league", "label": "Champions League", "positions": [1, 2, 3, 4],
+         "nota": "Alemania puede ganar un quinto lugar por el coeficiente UEFA de la temporada; no se incluye."},
+        {"key": "europa_league", "label": "Europa League", "positions": [5],
+         "nota": "Puede cambiar según el campeón de la DFB-Pokal."},
+        {"key": "conference_league", "label": "Conference League", "positions": [6],
+         "nota": "Previa de la Conference League; puede cambiar según el campeón de la DFB-Pokal."},
+        {"key": "relegation_playoff", "label": "Playoff de descenso", "positions": [16],
+         "nota": "Ida y vuelta contra el 3.º de la 2. Bundesliga."},
+        {"key": "relegation", "label": "Descenso directo", "positions": [17, 18]}
+      ],
+      "tiebreakers": ["points", "goal_difference", "goals_for", "h2h_goal_difference", "h2h_away_goals", "away_goals_for"],
+      "tiebreakers_text": "Puntos, diferencia de goles, goles a favor, marcador global entre los empatados, goles de visitante entre los empatados y goles de visitante en toda la temporada.",
+      "tiebreakers_approximation": "Si todo sigue igual, el reglamento pide un partido de desempate; aquí se resuelve por sorteo."
+    },
+    "61": {
+      "name": "Ligue 1",
+      "enabled": true,
+      "season": 2026,
+      "season_label": "2026/27",
+      "teams": 18,
+      "verificar": true,
+      "zones": [
+        {"key": "champion", "label": "Campeón", "positions": [1]},
+        {"key": "champions_league", "label": "Champions League", "positions": [1, 2, 3, 4],
+         "nota": "Del 1.º al 3.º van directo a la fase de liga; el 4.º va a la tercera ronda previa."},
+        {"key": "europa_league", "label": "Europa League", "positions": [5],
+         "nota": "Puede cambiar según el campeón de la Coupe de France."},
+        {"key": "conference_league", "label": "Conference League", "positions": [6],
+         "nota": "Previa de la Conference League; puede cambiar según el campeón de la Coupe de France."},
+        {"key": "relegation_playoff", "label": "Playoff de descenso", "positions": [16],
+         "nota": "Contra el ganador del playoff de la Ligue 2."},
+        {"key": "relegation", "label": "Descenso directo", "positions": [17, 18]}
+      ],
+      "tiebreakers": ["points", "goal_difference", "h2h_points", "h2h_goal_difference", "h2h_goals_for", "h2h_away_goals", "goals_for", "away_goals_for"],
+      "tiebreakers_text": "Puntos, diferencia de goles, y entre los empatados: puntos, diferencia de goles, goles a favor y goles de visitante; después, goles a favor y goles de visitante en toda la temporada.",
+      "tiebreakers_approximation": "El juego limpio (fair play) no se modela: lo reemplaza un sorteo."
+    },
+    "262": {
+      "name": "Liga MX",
+      "enabled": false,
+      "enable_on": "Clausura 2027",
+      "disabled_message": "No disponible: se habilitará en el Clausura 2027.",
+      "season": 2026,
+      "season_label": "Clausura 2027",
+      "teams": 18,
+      "verificar": true,
+      "zones": [
+        {"key": "champion", "label": "Superlíder (1.º de la fase regular)", "positions": [1],
+         "nota": "En Liga MX el campeón sale de la liguilla, no de la tabla."},
+        {"key": "liguilla", "label": "Liguilla directa (cuartos de final)", "positions": [1, 2, 3, 4, 5, 6]},
+        {"key": "play_in", "label": "Play-in", "positions": [7, 8, 9, 10]}
+      ],
+      "relegation": false,
+      "tiebreakers": ["points", "goal_difference", "goals_for", "h2h_points", "away_goals_for"],
+      "tiebreakers_text": "Puntos, diferencia de goles, goles a favor, resultado entre los empatados y goles de visitante.",
+      "tiebreakers_approximation": "Sin descenso. Revisar el formato (liguilla, play-in, tabla de cocientes) antes de habilitarla. Liga MX juega torneos cortos: la «temporada» que se simularía es solo el torneo en curso."
+    }
+  }
+}

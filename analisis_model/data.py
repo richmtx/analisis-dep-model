@@ -102,6 +102,31 @@ def load_competition_fixtures(competition_api_id: int) -> pd.DataFrame:
     return _add_local_dates(df)
 
 
+_STANDINGS_SQL = text("""
+    SELECT st.fetched_at, st.`groups`
+    FROM standings st
+    JOIN competitions c ON c.id = st.competition_id
+    JOIN seasons s      ON s.id = st.season_id
+    WHERE c.api_football_id = :competition AND s.year = :season
+""")
+
+
+def load_standings(competition_api_id: int, season: int) -> dict | None:
+    """Tabla de posiciones guardada por el backend (tabla `standings`, la última
+    descargada de API-Football) de esa liga y temporada: {"fetched_at" (UTC,
+    sin zona), "groups": [{"name", "rows": [{rank, teamApiId, teamName, points,
+    goalsDiff, all: {played, win, draw, lose, goalsFor, goalsAgainst}, …}]}]}.
+    None si el backend no la ha guardado."""
+    import json
+
+    with get_engine().connect() as conn:
+        row = conn.execute(_STANDINGS_SQL, {"competition": int(competition_api_id), "season": int(season)}).first()
+    if row is None:
+        return None
+    groups = row.groups if isinstance(row.groups, list) else json.loads(row.groups)
+    return {"fetched_at": pd.Timestamp(row.fetched_at), "groups": groups}
+
+
 def load_teams() -> pd.DataFrame:
     with get_engine().connect() as conn:
         return pd.read_sql(text("SELECT id, api_football_id, name FROM teams ORDER BY name"), conn)

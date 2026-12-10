@@ -42,6 +42,9 @@ python run_mercados.py reporte           # solo vuelve a escribir reports/mercad
 python run_desempeno.py              # usa predicciones guardadas; regenera solo las que faltan
 python run_desempeno.py --regenerar  # rehace las regeneradas (Liga MX 2023 y 2025, Europa 2025; ≈1 min)
 
+# Página «Escenarios»: backtest del simulador de temporada (Europa 2023–2025, cortes en las jornadas 10, 19 y 28)
+python run_escenarios.py   # escribe reports/escenarios-validacion.md y .json (≈30 s); reiniciar serve.py después
+
 # Predicción Dixon-Coles de un partido
 python predict.py --equipos
 python predict.py "America" "Chivas" --fecha 2025-03-15
@@ -93,6 +96,23 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
 - `GET /ratings/history?league=262&team=2295,2287` (uno o dos ids de API-Football): evolución cada 7 días en la
   temporada actual; cada punto usa solo partidos anteriores a su fecha. `serve.py` la precalcula en segundo plano al
   arrancar (≈10 s las seis ligas; estado en `/health` → `ratings`). Código en `analisis_model/ratings.py`.
+- `GET /simulation?league=39`: simulación Monte Carlo del resto de la temporada (10,000 simulaciones, semilla fija)
+  con el Dixon-Coles de `/predictions` y los ratings de hoy **fijos** durante toda la simulación. Por equipo: puntos
+  actuales y esperados (promedio, 10 % y 90 %), probabilidad de cada posición, del título y de cada zona de
+  `config/zonas.json` (valores a verificar cada temporada). Trae `table_check` (tabla calculada contra la tabla
+  `standings` del backend, con el motivo de cada diferencia; los ajustes de puntos de la tabla guardada se aplican),
+  `pending_fixtures`, `checks` (sumas de 100 %), `validation` (resumen de `reports/escenarios-validacion.json`) y
+  `definitions`. En caché por liga y día (se recalcula si cambian los resultados); `serve.py` la precalcula al arrancar.
+- `POST /simulation` con `{"league": 39, "fixed_results": [{"fixture_id": 1557507, "result": "home"}, {"fixture_id": …,
+  "home_goals": 2, "away_goals": 0}]}`: escenario «¿y si…?» con la misma semilla; cada equipo trae `delta_vs_base`
+  (puntos porcentuales y puntos esperados).
+- `POST /hypothetical` con `{"league": 39, "home_team_id": 42, "away_team_id": 50, "venue": "home" | "neutral"}` (ids de
+  API-Football de la temporada actual): lo mismo que `/predictions` (Elo, Dixon-Coles con sus mercados y
+  `extra_markets` aprobados) más `extra_markets_omitted`. En cancha neutral la ventaja de local se reparte por igual
+  (`neutral_method`; no validado: no hay partidos en cancha neutral en los datos).
+- Escenarios solo para las cinco ligas europeas. Liga MX responde 409 `{"code": "league_disabled", "message": "No
+  disponible: se habilitará en el Clausura 2027."}` (se habilita en `config/zonas.json`). Código en
+  `analisis_model/scenarios.py`; estado en `/health` → `simulation`.
 - Documentación interactiva en http://127.0.0.1:8000/docs.
 
 ## Estructura
@@ -111,6 +131,8 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
   adicionales (estadísticas por equipo, modelo de conteos, primer tiempo, referencia, métricas y regla de
   aprobación). `run_mercados.py`: su evaluación.
 - `analisis_model/service.py` y `serve.py`: servicio FastAPI.
+- `analisis_model/scenarios.py`: simulación de temporada, desempates, escenarios y partido hipotético;
+  `config/zonas.json`: zonas y desempates por liga; `run_escenarios.py`: su validación.
 - `tests/`: pruebas con pytest.
 - `analisis_model/config.py`: parámetros por defecto y rejillas de búsqueda.
 - `reports/`: reportes, `params.json` (lo que usa el servicio; hoy igual a `params-v1.json`), `params-v2.json` (elegido por `run_evaluation.py`, no activo), `seleccion.json` y `final-2024.json`

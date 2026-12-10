@@ -1,0 +1,2458 @@
+{
+ "generated": "2026-12-10 08:55",
+ "seasons": [
+  2023,
+  2024,
+  2025
+ ],
+ "cuts": [
+  10,
+  19,
+  28
+ ],
+ "simulations": 10000,
+ "seed": 20261210,
+ "reference_scale": 2.0,
+ "reference_scale_grid": [
+  {
+   "scale": 0.5,
+   "logloss": 0.2859714147760865
+  },
+  {
+   "scale": 0.75,
+   "logloss": 0.23207403427295656
+  },
+  {
+   "scale": 1.0,
+   "logloss": 0.19334320065807375
+  },
+  {
+   "scale": 1.25,
+   "logloss": 0.17167510368283748
+  },
+  {
+   "scale": 1.5,
+   "logloss": 0.15967177169868987
+  },
+  {
+   "scale": 1.75,
+   "logloss": 0.15408193642587065
+  },
+  {
+   "scale": 2.0,
+   "logloss": 0.15240812147190333
+  },
+  {
+   "scale": 2.25,
+   "logloss": 0.15259457853101782
+  },
+  {
+   "scale": 2.5,
+   "logloss": 0.15414157961184824
+  },
+  {
+   "scale": 2.75,
+   "logloss": 0.15651694862732426
+  },
+  {
+   "scale": 3.0,
+   "logloss": 0.15942533351033705
+  },
+  {
+   "scale": 3.25,
+   "logloss": 0.1627306001605722
+  },
+  {
+   "scale": 3.5,
+   "logloss": 0.16625968124730353
+  },
+  {
+   "scale": 3.75,
+   "logloss": 0.1698975288419815
+  },
+  {
+   "scale": 4.0,
+   "logloss": 0.1736127827116535
+  }
+ ],
+ "summary": {
+  "generated": "2026-12-10 08:55",
+  "seasons": [
+   "2023/24",
+   "2024/25",
+   "2025/26"
+  ],
+  "cuts": [
+   "después de la jornada 10",
+   "después de la jornada 19",
+   "después de la jornada 28"
+  ],
+  "simulations": 10000,
+  "beats_reference": true,
+  "verdict": "Título: mejor que la referencia, pero sin claridad estadística; bien calibrado (ni demasiado confiado ni poco confiado). Puestos de Champions: mejor que la referencia, pero sin claridad estadística; bien calibrado (ni demasiado confiado ni poco confiado). Descenso directo: mejor que la referencia con claridad; bien calibrado (ni demasiado confiado ni poco confiado).",
+  "reference": "Proyectar los puntos por partido actuales de cada equipo hasta el final, con la misma variación para todos (desviación 2 × √partidos que faltan, elegida con 2022/23).",
+  "fixed_ratings_note": "En el backtest, igual que en el servicio, los ratings quedan fijos desde el corte hasta el final de la temporada.",
+  "events": {
+   "title": {
+    "label": "Título",
+    "n": 864,
+    "events": 45,
+    "brier": {
+     "simulator": 0.014582309814814816,
+     "reference": 0.015575590763888888
+    },
+    "logloss": {
+     "simulator": 0.04683474229077988,
+     "reference": 0.053913166626749706,
+     "difference": {
+      "mean": -0.007078424335969825,
+      "low": -0.02658607180759376,
+      "high": 0.01598783902504652
+     }
+    },
+    "calibration_slope": {
+     "simulator": 1.147597254402202,
+     "reference": 1.5648711578001602
+    },
+    "confidence": "bien calibrado (ni demasiado confiado ni poco confiado)",
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 785,
+      "predicted": 0.002579235668789809,
+      "observed": 0.0012738853503184713
+     },
+     {
+      "bin": "10%–20%",
+      "n": 21,
+      "predicted": 0.14583809523809524,
+      "observed": 0.14285714285714285
+     },
+     {
+      "bin": "20%–30%",
+      "n": 7,
+      "predicted": 0.25241428571428576,
+      "observed": 0.42857142857142855
+     },
+     {
+      "bin": "30%–40%",
+      "n": 6,
+      "predicted": 0.3548833333333333,
+      "observed": 0.3333333333333333
+     },
+     {
+      "bin": "40%–50%",
+      "n": 3,
+      "predicted": 0.4413666666666667,
+      "observed": 0.6666666666666666
+     },
+     {
+      "bin": "50%–60%",
+      "n": 6,
+      "predicted": 0.5574833333333333,
+      "observed": 0.5
+     },
+     {
+      "bin": "60%–70%",
+      "n": 3,
+      "predicted": 0.6227333333333332,
+      "observed": 0.3333333333333333
+     },
+     {
+      "bin": "70%–80%",
+      "n": 5,
+      "predicted": 0.7485200000000001,
+      "observed": 0.8
+     },
+     {
+      "bin": "80%–90%",
+      "n": 11,
+      "predicted": 0.8308909090909092,
+      "observed": 0.8181818181818182
+     },
+     {
+      "bin": "90%–100%",
+      "n": 17,
+      "predicted": 0.9762882352941178,
+      "observed": 1.0
+     }
+    ]
+   },
+   "champions": {
+    "label": "Puestos de Champions",
+    "n": 864,
+    "events": 180,
+    "brier": {
+     "simulator": 0.04794734289351852,
+     "reference": 0.04960663162037037
+    },
+    "logloss": {
+     "simulator": 0.15011825478576918,
+     "reference": 0.1590554482694244,
+     "difference": {
+      "mean": -0.008937193483655202,
+      "low": -0.02722954069978234,
+      "high": 0.008624590382866401
+     }
+    },
+    "calibration_slope": {
+     "simulator": 0.9712205684658591,
+     "reference": 1.1691303136720743
+    },
+    "confidence": "bien calibrado (ni demasiado confiado ni poco confiado)",
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 591,
+      "predicted": 0.007505245346869714,
+      "observed": 0.008460236886632826
+     },
+     {
+      "bin": "10%–20%",
+      "n": 30,
+      "predicted": 0.14010333333333333,
+      "observed": 0.13333333333333333
+     },
+     {
+      "bin": "20%–30%",
+      "n": 31,
+      "predicted": 0.23923225806451615,
+      "observed": 0.1935483870967742
+     },
+     {
+      "bin": "30%–40%",
+      "n": 22,
+      "predicted": 0.3528136363636364,
+      "observed": 0.4090909090909091
+     },
+     {
+      "bin": "40%–50%",
+      "n": 18,
+      "predicted": 0.4536444444444444,
+      "observed": 0.4444444444444444
+     },
+     {
+      "bin": "50%–60%",
+      "n": 20,
+      "predicted": 0.5503150000000001,
+      "observed": 0.65
+     },
+     {
+      "bin": "60%–70%",
+      "n": 18,
+      "predicted": 0.6454333333333333,
+      "observed": 0.7222222222222222
+     },
+     {
+      "bin": "70%–80%",
+      "n": 18,
+      "predicted": 0.7496277777777778,
+      "observed": 0.7777777777777778
+     },
+     {
+      "bin": "80%–90%",
+      "n": 18,
+      "predicted": 0.8534722222222221,
+      "observed": 0.7222222222222222
+     },
+     {
+      "bin": "90%–100%",
+      "n": 98,
+      "predicted": 0.9850785714285712,
+      "observed": 0.9693877551020408
+     }
+    ]
+   },
+   "relegation": {
+    "label": "Descenso directo",
+    "n": 864,
+    "events": 117,
+    "brier": {
+     "simulator": 0.04634193097222222,
+     "reference": 0.055491168796296286
+    },
+    "logloss": {
+     "simulator": 0.15388216525409848,
+     "reference": 0.18113923871728008,
+     "difference": {
+      "mean": -0.027257073463181604,
+      "low": -0.04242537439224045,
+      "high": -0.010275599306262801
+     }
+    },
+    "calibration_slope": {
+     "simulator": 0.9771692187528883,
+     "reference": 1.0299633469556295
+    },
+    "confidence": "bien calibrado (ni demasiado confiado ni poco confiado)",
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 643,
+      "predicted": 0.008548522550544323,
+      "observed": 0.015552099533437015
+     },
+     {
+      "bin": "10%–20%",
+      "n": 48,
+      "predicted": 0.14989791666666666,
+      "observed": 0.16666666666666666
+     },
+     {
+      "bin": "20%–30%",
+      "n": 34,
+      "predicted": 0.24614999999999998,
+      "observed": 0.11764705882352941
+     },
+     {
+      "bin": "30%–40%",
+      "n": 23,
+      "predicted": 0.3462043478260869,
+      "observed": 0.13043478260869565
+     },
+     {
+      "bin": "40%–50%",
+      "n": 14,
+      "predicted": 0.4492642857142856,
+      "observed": 0.6428571428571429
+     },
+     {
+      "bin": "50%–60%",
+      "n": 17,
+      "predicted": 0.5447764705882352,
+      "observed": 0.5294117647058824
+     },
+     {
+      "bin": "60%–70%",
+      "n": 12,
+      "predicted": 0.6367999999999999,
+      "observed": 0.6666666666666666
+     },
+     {
+      "bin": "70%–80%",
+      "n": 18,
+      "predicted": 0.7573444444444445,
+      "observed": 0.8333333333333334
+     },
+     {
+      "bin": "80%–90%",
+      "n": 18,
+      "predicted": 0.8452833333333334,
+      "observed": 0.7777777777777778
+     },
+     {
+      "bin": "90%–100%",
+      "n": 37,
+      "predicted": 0.9712594594594595,
+      "observed": 1.0
+     }
+    ]
+   }
+  },
+  "by_cut": {
+   "10": {
+    "title": {
+     "brier_simulator": 0.02182782027777778,
+     "brier_reference": 0.021359841666666667,
+     "logloss_simulator": 0.06886148371605774,
+     "logloss_reference": 0.07176052195449355
+    },
+    "champions": {
+     "brier_simulator": 0.06359148666666666,
+     "brier_reference": 0.06288882013888888,
+     "logloss_simulator": 0.19484173021937373,
+     "logloss_reference": 0.19784024361479627
+    },
+    "relegation": {
+     "brier_simulator": 0.06105958833333333,
+     "brier_reference": 0.07444965340277779,
+     "logloss_simulator": 0.20299913088307095,
+     "logloss_reference": 0.2412032198754805
+    }
+   },
+   "19": {
+    "title": {
+     "brier_simulator": 0.014375402638888889,
+     "brier_reference": 0.017217507708333333,
+     "logloss_simulator": 0.047283398532624456,
+     "logloss_reference": 0.05967627130936551
+    },
+    "champions": {
+     "brier_simulator": 0.045439627291666666,
+     "brier_reference": 0.04947989944444444,
+     "logloss_simulator": 0.14362705622979077,
+     "logloss_reference": 0.1589317234221917
+    },
+    "relegation": {
+     "brier_simulator": 0.0489860475,
+     "brier_reference": 0.05901462694444445,
+     "logloss_simulator": 0.1626821116667685,
+     "logloss_reference": 0.18921510177059322
+    }
+   },
+   "28": {
+    "title": {
+     "brier_simulator": 0.007543706527777777,
+     "brier_reference": 0.008149422916666666,
+     "logloss_simulator": 0.024359344623657447,
+     "logloss_reference": 0.03030270661639007
+    },
+    "champions": {
+     "brier_simulator": 0.034810914722222225,
+     "brier_reference": 0.036451175277777775,
+     "logloss_simulator": 0.11188597790814302,
+     "logloss_reference": 0.12039437777128513
+    },
+    "relegation": {
+     "brier_simulator": 0.028980157083333333,
+     "brier_reference": 0.033009226041666666,
+     "logloss_simulator": 0.09596525321245597,
+     "logloss_reference": 0.11299939450576647
+    }
+   }
+  },
+  "definitions": {
+   "brier": "Error cuadrático medio entre la probabilidad y lo que pasó (1 si pasó, 0 si no). Más bajo es mejor; 0 sería adivinar todo con 100 % de seguridad.",
+   "logloss": "Castiga mucho las probabilidades bajas para cosas que sí pasaron (y las altas para cosas que no pasaron). Más bajo es mejor.",
+   "calibration": "De todas las veces que el simulador dijo «entre 20 % y 30 %», ¿en cuántas pasó? Si está bien calibrado, en alrededor de 25 %.",
+   "calibration_slope": "1 = bien calibrado; menos de 1 = demasiado confiado (probabilidades demasiado extremas); más de 1 = poco confiado."
+  }
+ },
+ "results": {
+  "events": {
+   "title": {
+    "label": "Título",
+    "n": 864,
+    "events": 45,
+    "brier_sim": 0.014582309814814816,
+    "brier_ref": 0.015575590763888888,
+    "logloss_sim": 0.04683474229077988,
+    "logloss_ref": 0.053913166626749706,
+    "brier_diff": {
+     "mean": -0.0009932809490740744,
+     "low": -0.00857151526274817,
+     "high": 0.007932553381106312
+    },
+    "logloss_diff": {
+     "mean": -0.007078424335969825,
+     "low": -0.02658607180759376,
+     "high": 0.01598783902504652
+    },
+    "calibration_sim": [
+     {
+      "bin": "0%–10%",
+      "n": 785,
+      "p_mean": 0.002579235668789809,
+      "freq": 0.0012738853503184713
+     },
+     {
+      "bin": "10%–20%",
+      "n": 21,
+      "p_mean": 0.14583809523809524,
+      "freq": 0.14285714285714285
+     },
+     {
+      "bin": "20%–30%",
+      "n": 7,
+      "p_mean": 0.25241428571428576,
+      "freq": 0.42857142857142855
+     },
+     {
+      "bin": "30%–40%",
+      "n": 6,
+      "p_mean": 0.3548833333333333,
+      "freq": 0.3333333333333333
+     },
+     {
+      "bin": "40%–50%",
+      "n": 3,
+      "p_mean": 0.4413666666666667,
+      "freq": 0.6666666666666666
+     },
+     {
+      "bin": "50%–60%",
+      "n": 6,
+      "p_mean": 0.5574833333333333,
+      "freq": 0.5
+     },
+     {
+      "bin": "60%–70%",
+      "n": 3,
+      "p_mean": 0.6227333333333332,
+      "freq": 0.3333333333333333
+     },
+     {
+      "bin": "70%–80%",
+      "n": 5,
+      "p_mean": 0.7485200000000001,
+      "freq": 0.8
+     },
+     {
+      "bin": "80%–90%",
+      "n": 11,
+      "p_mean": 0.8308909090909092,
+      "freq": 0.8181818181818182
+     },
+     {
+      "bin": "90%–100%",
+      "n": 17,
+      "p_mean": 0.9762882352941178,
+      "freq": 1.0
+     }
+    ],
+    "calibration_ref": [
+     {
+      "bin": "0%–10%",
+      "n": 768,
+      "p_mean": 0.0035643229166666666,
+      "freq": 0.0026041666666666665
+     },
+     {
+      "bin": "10%–20%",
+      "n": 28,
+      "p_mean": 0.15141785714285713,
+      "freq": 0.10714285714285714
+     },
+     {
+      "bin": "20%–30%",
+      "n": 12,
+      "p_mean": 0.24362499999999998,
+      "freq": 0.16666666666666666
+     },
+     {
+      "bin": "30%–40%",
+      "n": 16,
+      "p_mean": 0.35235625000000004,
+      "freq": 0.25
+     },
+     {
+      "bin": "40%–50%",
+      "n": 5,
+      "p_mean": 0.45475999999999994,
+      "freq": 0.2
+     },
+     {
+      "bin": "50%–60%",
+      "n": 5,
+      "p_mean": 0.5576800000000001,
+      "freq": 0.8
+     },
+     {
+      "bin": "60%–70%",
+      "n": 7,
+      "p_mean": 0.6432285714285715,
+      "freq": 1.0
+     },
+     {
+      "bin": "70%–80%",
+      "n": 5,
+      "p_mean": 0.75142,
+      "freq": 1.0
+     },
+     {
+      "bin": "80%–90%",
+      "n": 11,
+      "p_mean": 0.8532454545454545,
+      "freq": 0.9090909090909091
+     },
+     {
+      "bin": "90%–100%",
+      "n": 7,
+      "p_mean": 0.9648714285714286,
+      "freq": 1.0
+     }
+    ],
+    "slope_sim": {
+     "intercept": 0.06551042628811234,
+     "slope": 1.147597254402202
+    },
+    "slope_ref": {
+     "intercept": 0.38970423997112946,
+     "slope": 1.5648711578001602
+    },
+    "confidence_sim": "bien calibrado (ni demasiado confiado ni poco confiado)",
+    "confidence_ref": "poco confiado (sus probabilidades son más tímidas de lo que justifica lo que pasó)"
+   },
+   "champions": {
+    "label": "Puestos de Champions",
+    "n": 864,
+    "events": 180,
+    "brier_sim": 0.04794734289351852,
+    "brier_ref": 0.04960663162037037,
+    "logloss_sim": 0.15011825478576918,
+    "logloss_ref": 0.1590554482694244,
+    "brier_diff": {
+     "mean": -0.0016592887268518514,
+     "low": -0.008288076685692541,
+     "high": 0.004353752729673494
+    },
+    "logloss_diff": {
+     "mean": -0.008937193483655202,
+     "low": -0.02722954069978234,
+     "high": 0.008624590382866401
+    },
+    "calibration_sim": [
+     {
+      "bin": "0%–10%",
+      "n": 591,
+      "p_mean": 0.007505245346869714,
+      "freq": 0.008460236886632826
+     },
+     {
+      "bin": "10%–20%",
+      "n": 30,
+      "p_mean": 0.14010333333333333,
+      "freq": 0.13333333333333333
+     },
+     {
+      "bin": "20%–30%",
+      "n": 31,
+      "p_mean": 0.23923225806451615,
+      "freq": 0.1935483870967742
+     },
+     {
+      "bin": "30%–40%",
+      "n": 22,
+      "p_mean": 0.3528136363636364,
+      "freq": 0.4090909090909091
+     },
+     {
+      "bin": "40%–50%",
+      "n": 18,
+      "p_mean": 0.4536444444444444,
+      "freq": 0.4444444444444444
+     },
+     {
+      "bin": "50%–60%",
+      "n": 20,
+      "p_mean": 0.5503150000000001,
+      "freq": 0.65
+     },
+     {
+      "bin": "60%–70%",
+      "n": 18,
+      "p_mean": 0.6454333333333333,
+      "freq": 0.7222222222222222
+     },
+     {
+      "bin": "70%–80%",
+      "n": 18,
+      "p_mean": 0.7496277777777778,
+      "freq": 0.7777777777777778
+     },
+     {
+      "bin": "80%–90%",
+      "n": 18,
+      "p_mean": 0.8534722222222221,
+      "freq": 0.7222222222222222
+     },
+     {
+      "bin": "90%–100%",
+      "n": 98,
+      "p_mean": 0.9850785714285712,
+      "freq": 0.9693877551020408
+     }
+    ],
+    "calibration_ref": [
+     {
+      "bin": "0%–10%",
+      "n": 570,
+      "p_mean": 0.0106,
+      "freq": 0.005263157894736842
+     },
+     {
+      "bin": "10%–20%",
+      "n": 43,
+      "p_mean": 0.14620697674418606,
+      "freq": 0.11627906976744186
+     },
+     {
+      "bin": "20%–30%",
+      "n": 34,
+      "p_mean": 0.25240882352941174,
+      "freq": 0.3235294117647059
+     },
+     {
+      "bin": "30%–40%",
+      "n": 26,
+      "p_mean": 0.35020384615384614,
+      "freq": 0.2692307692307692
+     },
+     {
+      "bin": "40%–50%",
+      "n": 25,
+      "p_mean": 0.445612,
+      "freq": 0.44
+     },
+     {
+      "bin": "50%–60%",
+      "n": 22,
+      "p_mean": 0.5399272727272727,
+      "freq": 0.5454545454545454
+     },
+     {
+      "bin": "60%–70%",
+      "n": 18,
+      "p_mean": 0.6453888888888889,
+      "freq": 0.7777777777777778
+     },
+     {
+      "bin": "70%–80%",
+      "n": 22,
+      "p_mean": 0.7548500000000001,
+      "freq": 0.8636363636363636
+     },
+     {
+      "bin": "80%–90%",
+      "n": 21,
+      "p_mean": 0.844704761904762,
+      "freq": 0.8571428571428571
+     },
+     {
+      "bin": "90%–100%",
+      "n": 83,
+      "p_mean": 0.9759361445783133,
+      "freq": 0.963855421686747
+     }
+    ],
+    "slope_sim": {
+     "intercept": -0.02123541430569151,
+     "slope": 0.9712205684658591
+    },
+    "slope_ref": {
+     "intercept": 0.0687484554917713,
+     "slope": 1.1691303136720743
+    },
+    "confidence_sim": "bien calibrado (ni demasiado confiado ni poco confiado)",
+    "confidence_ref": "poco confiado (sus probabilidades son más tímidas de lo que justifica lo que pasó)"
+   },
+   "relegation": {
+    "label": "Descenso directo",
+    "n": 864,
+    "events": 117,
+    "brier_sim": 0.04634193097222222,
+    "brier_ref": 0.055491168796296286,
+    "logloss_sim": 0.15388216525409848,
+    "logloss_ref": 0.18113923871728008,
+    "brier_diff": {
+     "mean": -0.009149237824074072,
+     "low": -0.014771826591327062,
+     "high": -0.0027300208884540136
+    },
+    "logloss_diff": {
+     "mean": -0.027257073463181604,
+     "low": -0.04242537439224045,
+     "high": -0.010275599306262801
+    },
+    "calibration_sim": [
+     {
+      "bin": "0%–10%",
+      "n": 643,
+      "p_mean": 0.008548522550544323,
+      "freq": 0.015552099533437015
+     },
+     {
+      "bin": "10%–20%",
+      "n": 48,
+      "p_mean": 0.14989791666666666,
+      "freq": 0.16666666666666666
+     },
+     {
+      "bin": "20%–30%",
+      "n": 34,
+      "p_mean": 0.24614999999999998,
+      "freq": 0.11764705882352941
+     },
+     {
+      "bin": "30%–40%",
+      "n": 23,
+      "p_mean": 0.3462043478260869,
+      "freq": 0.13043478260869565
+     },
+     {
+      "bin": "40%–50%",
+      "n": 14,
+      "p_mean": 0.4492642857142856,
+      "freq": 0.6428571428571429
+     },
+     {
+      "bin": "50%–60%",
+      "n": 17,
+      "p_mean": 0.5447764705882352,
+      "freq": 0.5294117647058824
+     },
+     {
+      "bin": "60%–70%",
+      "n": 12,
+      "p_mean": 0.6367999999999999,
+      "freq": 0.6666666666666666
+     },
+     {
+      "bin": "70%–80%",
+      "n": 18,
+      "p_mean": 0.7573444444444445,
+      "freq": 0.8333333333333334
+     },
+     {
+      "bin": "80%–90%",
+      "n": 18,
+      "p_mean": 0.8452833333333334,
+      "freq": 0.7777777777777778
+     },
+     {
+      "bin": "90%–100%",
+      "n": 37,
+      "p_mean": 0.9712594594594595,
+      "freq": 1.0
+     }
+    ],
+    "calibration_ref": [
+     {
+      "bin": "0%–10%",
+      "n": 614,
+      "p_mean": 0.010746416938110749,
+      "freq": 0.016286644951140065
+     },
+     {
+      "bin": "10%–20%",
+      "n": 64,
+      "p_mean": 0.15092968749999996,
+      "freq": 0.09375
+     },
+     {
+      "bin": "20%–30%",
+      "n": 45,
+      "p_mean": 0.25319555555555556,
+      "freq": 0.2
+     },
+     {
+      "bin": "30%–40%",
+      "n": 21,
+      "p_mean": 0.34611428571428576,
+      "freq": 0.23809523809523808
+     },
+     {
+      "bin": "40%–50%",
+      "n": 25,
+      "p_mean": 0.449644,
+      "freq": 0.52
+     },
+     {
+      "bin": "50%–60%",
+      "n": 18,
+      "p_mean": 0.5463222222222224,
+      "freq": 0.7222222222222222
+     },
+     {
+      "bin": "60%–70%",
+      "n": 25,
+      "p_mean": 0.640744,
+      "freq": 0.64
+     },
+     {
+      "bin": "70%–80%",
+      "n": 18,
+      "p_mean": 0.7457166666666667,
+      "freq": 0.7222222222222222
+     },
+     {
+      "bin": "80%–90%",
+      "n": 12,
+      "p_mean": 0.8693166666666667,
+      "freq": 0.8333333333333334
+     },
+     {
+      "bin": "90%–100%",
+      "n": 22,
+      "p_mean": 0.9605363636363639,
+      "freq": 1.0
+     }
+    ],
+    "slope_sim": {
+     "intercept": -0.02576985056110864,
+     "slope": 0.9771692187528883
+    },
+    "slope_ref": {
+     "intercept": 0.015194247094036039,
+     "slope": 1.0299633469556295
+    },
+    "confidence_sim": "bien calibrado (ni demasiado confiado ni poco confiado)",
+    "confidence_ref": "bien calibrado (ni demasiado confiado ni poco confiado)"
+   }
+  },
+  "by_cut": {
+   "title": {
+    "10": {
+     "n": 288,
+     "events": 15,
+     "brier_sim": 0.02182782027777778,
+     "brier_ref": 0.021359841666666667,
+     "logloss_sim": 0.06886148371605774,
+     "logloss_ref": 0.07176052195449355,
+     "brier_diff": {
+      "mean": 0.0004679786111111124,
+      "low": -0.015739136021464643,
+      "high": 0.017591717457616694
+     },
+     "logloss_diff": {
+      "mean": -0.0028990382384358145,
+      "low": -0.044338455286162336,
+      "high": 0.04191413723752885
+     }
+    },
+    "19": {
+     "n": 288,
+     "events": 15,
+     "brier_sim": 0.014375402638888889,
+     "brier_ref": 0.017217507708333333,
+     "logloss_sim": 0.047283398532624456,
+     "logloss_ref": 0.05967627130936551,
+     "brier_diff": {
+      "mean": -0.002842105069444444,
+      "low": -0.009487451390049856,
+      "high": 0.005901875494791667
+     },
+     "logloss_diff": {
+      "mean": -0.012392872776741035,
+      "low": -0.029424489326005394,
+      "high": 0.010914328961168236
+     }
+    },
+    "28": {
+     "n": 288,
+     "events": 15,
+     "brier_sim": 0.007543706527777777,
+     "brier_ref": 0.008149422916666666,
+     "logloss_sim": 0.024359344623657447,
+     "logloss_ref": 0.03030270661639007,
+     "brier_diff": {
+      "mean": -0.0006057163888888886,
+      "low": -0.0034764145976027396,
+      "high": 0.0027948794139547677
+     },
+     "logloss_diff": {
+      "mean": -0.005943361992732625,
+      "low": -0.013478577998295561,
+      "high": 0.002556274527511496
+     }
+    }
+   },
+   "champions": {
+    "10": {
+     "n": 288,
+     "events": 60,
+     "brier_sim": 0.06359148666666666,
+     "brier_ref": 0.06288882013888888,
+     "logloss_sim": 0.19484173021937373,
+     "logloss_ref": 0.19784024361479627,
+     "brier_diff": {
+      "mean": 0.000702666527777779,
+      "low": -0.009506933938431961,
+      "high": 0.01148937917548725
+     },
+     "logloss_diff": {
+      "mean": -0.002998513395422585,
+      "low": -0.03037732149556257,
+      "high": 0.024979227331973806
+     }
+    },
+    "19": {
+     "n": 288,
+     "events": 60,
+     "brier_sim": 0.045439627291666666,
+     "brier_ref": 0.04947989944444444,
+     "logloss_sim": 0.14362705622979077,
+     "logloss_ref": 0.1589317234221917,
+     "brier_diff": {
+      "mean": -0.0040402721527777775,
+      "low": -0.0116903880146432,
+      "high": 0.0026430416178571396
+     },
+     "logloss_diff": {
+      "mean": -0.015304667192400923,
+      "low": -0.0359478838451876,
+      "high": 0.005969279491656053
+     }
+    },
+    "28": {
+     "n": 288,
+     "events": 60,
+     "brier_sim": 0.034810914722222225,
+     "brier_ref": 0.036451175277777775,
+     "logloss_sim": 0.11188597790814302,
+     "logloss_ref": 0.12039437777128513,
+     "brier_diff": {
+      "mean": -0.0016402605555555546,
+      "low": -0.00729198490167942,
+      "high": 0.0040115490799589185
+     },
+     "logloss_diff": {
+      "mean": -0.008508399863142104,
+      "low": -0.02513723098351187,
+      "high": 0.008068175325430709
+     }
+    }
+   },
+   "relegation": {
+    "10": {
+     "n": 288,
+     "events": 39,
+     "brier_sim": 0.06105958833333333,
+     "brier_ref": 0.07444965340277779,
+     "logloss_sim": 0.20299913088307095,
+     "logloss_ref": 0.2412032198754805,
+     "brier_diff": {
+      "mean": -0.013390065069444445,
+      "low": -0.023819155431526805,
+      "high": -0.0023266088065025375
+     },
+     "logloss_diff": {
+      "mean": -0.03820408899240954,
+      "low": -0.06820439998633056,
+      "high": -0.007463921266618286
+     }
+    },
+    "19": {
+     "n": 288,
+     "events": 39,
+     "brier_sim": 0.0489860475,
+     "brier_ref": 0.05901462694444445,
+     "logloss_sim": 0.1626821116667685,
+     "logloss_ref": 0.18921510177059322,
+     "brier_diff": {
+      "mean": -0.010028579444444442,
+      "low": -0.015894948329626044,
+      "high": -0.003892038961854545
+     },
+     "logloss_diff": {
+      "mean": -0.026532990103824747,
+      "low": -0.04052871143383363,
+      "high": -0.010438099482125684
+     }
+    },
+    "28": {
+     "n": 288,
+     "events": 39,
+     "brier_sim": 0.028980157083333333,
+     "brier_ref": 0.033009226041666666,
+     "logloss_sim": 0.09596525321245597,
+     "logloss_ref": 0.11299939450576647,
+     "brier_diff": {
+      "mean": -0.004029068958333331,
+      "low": -0.008569320200838167,
+      "high": 0.0015925392120667101
+     },
+     "logloss_diff": {
+      "mean": -0.01703414129331052,
+      "low": -0.03039709297684217,
+      "high": -0.00029352355718117583
+     }
+    }
+   }
+  },
+  "by_league_cut": [
+   {
+    "event": "title",
+    "league": 39,
+    "name": "Premier League",
+    "round": 10,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.017935092333333333,
+    "brier_ref": 0.01956198733333333,
+    "logloss_sim": 0.05998280819914744,
+    "logloss_ref": 0.06558970000422842
+   },
+   {
+    "event": "title",
+    "league": 39,
+    "name": "Premier League",
+    "round": 19,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.012291494000000002,
+    "brier_ref": 0.01754352133333333,
+    "logloss_sim": 0.04502832163944146,
+    "logloss_ref": 0.06061641132137486
+   },
+   {
+    "event": "title",
+    "league": 39,
+    "name": "Premier League",
+    "round": 28,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.016899279333333333,
+    "brier_ref": 0.016984976,
+    "logloss_sim": 0.05132293519320994,
+    "logloss_ref": 0.053059727209602295
+   },
+   {
+    "event": "title",
+    "league": 140,
+    "name": "La Liga",
+    "round": 10,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.029554864,
+    "brier_ref": 0.03986091666666667,
+    "logloss_sim": 0.08457246141336335,
+    "logloss_ref": 0.11948101347885325
+   },
+   {
+    "event": "title",
+    "league": 140,
+    "name": "La Liga",
+    "round": 19,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.021162994666666667,
+    "brier_ref": 0.03271501933333333,
+    "logloss_sim": 0.06708300854349145,
+    "logloss_ref": 0.10355601754637017
+   },
+   {
+    "event": "title",
+    "league": 140,
+    "name": "La Liga",
+    "round": 28,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.002345876666666667,
+    "brier_ref": 0.008660704666666665,
+    "logloss_sim": 0.015953688375911865,
+    "logloss_ref": 0.0369688950819289
+   },
+   {
+    "event": "title",
+    "league": 135,
+    "name": "Serie A",
+    "round": 10,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.029684432,
+    "brier_ref": 0.019459466666666664,
+    "logloss_sim": 0.09558926261504976,
+    "logloss_ref": 0.0691227055126059
+   },
+   {
+    "event": "title",
+    "league": 135,
+    "name": "Serie A",
+    "round": 19,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.026061870666666667,
+    "brier_ref": 0.020154037000000003,
+    "logloss_sim": 0.08095460747550029,
+    "logloss_ref": 0.06613036063296526
+   },
+   {
+    "event": "title",
+    "league": 135,
+    "name": "Serie A",
+    "round": 28,
+    "n": 60,
+    "events": 3,
+    "brier_sim": 0.016898486000000004,
+    "brier_ref": 0.011893862666666666,
+    "logloss_sim": 0.04593345126801284,
+    "logloss_ref": 0.03920711130855856
+   },
+   {
+    "event": "title",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 10,
+    "n": 54,
+    "events": 3,
+    "brier_sim": 0.029075170740740744,
+    "brier_ref": 0.004839928148148148,
+    "logloss_sim": 0.08445759473523372,
+    "logloss_ref": 0.027291601648155937
+   },
+   {
+    "event": "title",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 19,
+    "n": 54,
+    "events": 3,
+    "brier_sim": 0.010139464814814815,
+    "brier_ref": 0.006618959999999999,
+    "logloss_sim": 0.03113323096817758,
+    "logloss_ref": 0.030236477162156473
+   },
+   {
+    "event": "title",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 28,
+    "n": 54,
+    "events": 3,
+    "brier_sim": 6.226259259259264e-05,
+    "brier_ref": 0.0008994262962962962,
+    "logloss_sim": 0.0025139708434026215,
+    "logloss_ref": 0.009017110578412542
+   },
+   {
+    "event": "title",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 10,
+    "n": 54,
+    "events": 3,
+    "brier_sim": 0.0015905503703703703,
+    "brier_ref": 0.021432148888888888,
+    "logloss_sim": 0.015976393719784814,
+    "logloss_ref": 0.07299404989171242
+   },
+   {
+    "event": "title",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 19,
+    "n": 54,
+    "events": 3,
+    "brier_sim": 0.0004000611111111112,
+    "brier_ref": 0.0069715503703703715,
+    "logloss_sim": 0.006527186029782665,
+    "logloss_ref": 0.0321449814870036
+   },
+   {
+    "event": "title",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 28,
+    "n": 54,
+    "events": 3,
+    "brier_sim": 1.1236666666666647e-05,
+    "brier_ref": 0.0008535588888888887,
+    "logloss_sim": 0.0016135617748430022,
+    "logloss_ref": 0.009002065153345826
+   },
+   {
+    "event": "champions",
+    "league": 39,
+    "name": "Premier League",
+    "round": 10,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.06819731466666666,
+    "brier_ref": 0.07880219066666667,
+    "logloss_sim": 0.21234079261342725,
+    "logloss_ref": 0.2505030174900043
+   },
+   {
+    "event": "champions",
+    "league": 39,
+    "name": "Premier League",
+    "round": 19,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.03806665566666667,
+    "brier_ref": 0.048120693666666665,
+    "logloss_sim": 0.13216437114136007,
+    "logloss_ref": 0.1576878743564353
+   },
+   {
+    "event": "champions",
+    "league": 39,
+    "name": "Premier League",
+    "round": 28,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.03423517733333333,
+    "brier_ref": 0.03442575333333333,
+    "logloss_sim": 0.1026152566176938,
+    "logloss_ref": 0.11317103582960587
+   },
+   {
+    "event": "champions",
+    "league": 140,
+    "name": "La Liga",
+    "round": 10,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.014553721333333334,
+    "brier_ref": 0.023579678,
+    "logloss_sim": 0.06000803440758427,
+    "logloss_ref": 0.08890933958240729
+   },
+   {
+    "event": "champions",
+    "league": 140,
+    "name": "La Liga",
+    "round": 19,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.005971514666666667,
+    "brier_ref": 0.013603967,
+    "logloss_sim": 0.030558306885784637,
+    "logloss_ref": 0.05852257436898945
+   },
+   {
+    "event": "champions",
+    "league": 140,
+    "name": "La Liga",
+    "round": 28,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.004098242000000001,
+    "brier_ref": 0.007010017000000001,
+    "logloss_sim": 0.01935649995039546,
+    "logloss_ref": 0.033859715933833204
+   },
+   {
+    "event": "champions",
+    "league": 135,
+    "name": "Serie A",
+    "round": 10,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.06463732133333333,
+    "brier_ref": 0.052195077000000006,
+    "logloss_sim": 0.2001372909861116,
+    "logloss_ref": 0.16748303934579833
+   },
+   {
+    "event": "champions",
+    "league": 135,
+    "name": "Serie A",
+    "round": 19,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.05249174366666667,
+    "brier_ref": 0.058556041,
+    "logloss_sim": 0.1583973639265847,
+    "logloss_ref": 0.17690343806239858
+   },
+   {
+    "event": "champions",
+    "league": 135,
+    "name": "Serie A",
+    "round": 28,
+    "n": 60,
+    "events": 12,
+    "brier_sim": 0.050115806666666665,
+    "brier_ref": 0.05490883666666666,
+    "logloss_sim": 0.16811711408927987,
+    "logloss_ref": 0.1760691986092809
+   },
+   {
+    "event": "champions",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 10,
+    "n": 54,
+    "events": 12,
+    "brier_sim": 0.08132633814814814,
+    "brier_ref": 0.06716716074074075,
+    "logloss_sim": 0.2356378628503427,
+    "logloss_ref": 0.20356951223450268
+   },
+   {
+    "event": "champions",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 19,
+    "n": 54,
+    "events": 12,
+    "brier_sim": 0.06503704074074074,
+    "brier_ref": 0.061924456296296296,
+    "logloss_sim": 0.19397292838889157,
+    "logloss_ref": 0.20160960190163935
+   },
+   {
+    "event": "champions",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 28,
+    "n": 54,
+    "events": 12,
+    "brier_sim": 0.0377951425925926,
+    "brier_ref": 0.041701466296296306,
+    "logloss_sim": 0.1273024589455199,
+    "logloss_ref": 0.13836554430839224
+   },
+   {
+    "event": "champions",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 10,
+    "n": 54,
+    "events": 12,
+    "brier_sim": 0.09406341592592592,
+    "brier_ref": 0.09648771814814815,
+    "logloss_sim": 0.27853345608951363,
+    "logloss_ref": 0.2883613465797333
+   },
+   {
+    "event": "champions",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 19,
+    "n": 54,
+    "events": 12,
+    "brier_sim": 0.07005217814814814,
+    "brier_ref": 0.06832311666666667,
+    "logloss_sim": 0.2152379915547377,
+    "logloss_ref": 0.20923304880802374
+   },
+   {
+    "event": "champions",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 28,
+    "n": 54,
+    "events": 12,
+    "brier_sim": 0.04958615148148149,
+    "brier_ref": 0.04565523851851852,
+    "logloss_sim": 0.14710178916749944,
+    "logloss_ref": 0.1447378589465507
+   },
+   {
+    "event": "relegation",
+    "league": 39,
+    "name": "Premier League",
+    "round": 10,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.03855121799999999,
+    "brier_ref": 0.06239641066666668,
+    "logloss_sim": 0.11984362775393188,
+    "logloss_ref": 0.19304494130206154
+   },
+   {
+    "event": "relegation",
+    "league": 39,
+    "name": "Premier League",
+    "round": 19,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.00916235133333333,
+    "brier_ref": 0.019842592999999995,
+    "logloss_sim": 0.046762573057659886,
+    "logloss_ref": 0.08103936631507187
+   },
+   {
+    "event": "relegation",
+    "league": 39,
+    "name": "Premier League",
+    "round": 28,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.0029783016666666664,
+    "brier_ref": 0.014050546333333329,
+    "logloss_sim": 0.0203931519425428,
+    "logloss_ref": 0.059359436490313895
+   },
+   {
+    "event": "relegation",
+    "league": 140,
+    "name": "La Liga",
+    "round": 10,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.04770553199999999,
+    "brier_ref": 0.06770138700000002,
+    "logloss_sim": 0.16119162332216058,
+    "logloss_ref": 0.20985561340550368
+   },
+   {
+    "event": "relegation",
+    "league": 140,
+    "name": "La Liga",
+    "round": 19,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.07859353266666666,
+    "brier_ref": 0.091347398,
+    "logloss_sim": 0.24522156589353417,
+    "logloss_ref": 0.2853975293696505
+   },
+   {
+    "event": "relegation",
+    "league": 140,
+    "name": "La Liga",
+    "round": 28,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.05612223366666667,
+    "brier_ref": 0.05834886400000001,
+    "logloss_sim": 0.1888689173065672,
+    "logloss_ref": 0.1921841823165223
+   },
+   {
+    "event": "relegation",
+    "league": 135,
+    "name": "Serie A",
+    "round": 10,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.12968945299999998,
+    "brier_ref": 0.12599169133333335,
+    "logloss_sim": 0.4324312517901498,
+    "logloss_ref": 0.43384112970568117
+   },
+   {
+    "event": "relegation",
+    "league": 135,
+    "name": "Serie A",
+    "round": 19,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.09254867466666666,
+    "brier_ref": 0.091034695,
+    "logloss_sim": 0.30269856852006216,
+    "logloss_ref": 0.28501523454694694
+   },
+   {
+    "event": "relegation",
+    "league": 135,
+    "name": "Serie A",
+    "round": 28,
+    "n": 60,
+    "events": 9,
+    "brier_sim": 0.02937498166666667,
+    "brier_ref": 0.03353538133333333,
+    "logloss_sim": 0.10174064877278027,
+    "logloss_ref": 0.11937646766082295
+   },
+   {
+    "event": "relegation",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 10,
+    "n": 54,
+    "events": 6,
+    "brier_sim": 0.026852124444444445,
+    "brier_ref": 0.04505862481481482,
+    "logloss_sim": 0.0987249224006528,
+    "logloss_ref": 0.14278365286025543
+   },
+   {
+    "event": "relegation",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 19,
+    "n": 54,
+    "events": 6,
+    "brier_sim": 0.013598800000000003,
+    "brier_ref": 0.03231501148148149,
+    "logloss_sim": 0.06278162901476925,
+    "logloss_ref": 0.11292834044722623
+   },
+   {
+    "event": "relegation",
+    "league": 78,
+    "name": "Bundesliga",
+    "round": 28,
+    "n": 54,
+    "events": 6,
+    "brier_sim": 0.03063480925925926,
+    "brier_ref": 0.031901157407407406,
+    "logloss_sim": 0.09041538374713187,
+    "logloss_ref": 0.1014093836066735
+   },
+   {
+    "event": "relegation",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 10,
+    "n": 54,
+    "events": 6,
+    "brier_sim": 0.05885878777777778,
+    "brier_ref": 0.06746231666666667,
+    "logloss_sim": 0.19119655023545648,
+    "logloss_ref": 0.21392053712758902
+   },
+   {
+    "event": "relegation",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 19,
+    "n": 54,
+    "events": 6,
+    "brier_sim": 0.04732172148148148,
+    "brier_ref": 0.05773557,
+    "logloss_sim": 0.1440977360177114,
+    "logloss_ref": 0.17238316873852746
+   },
+   {
+    "event": "relegation",
+    "league": 61,
+    "name": "Ligue 1",
+    "round": 28,
+    "n": 54,
+    "events": 6,
+    "brier_sim": 0.02561989851851852,
+    "brier_ref": 0.02644272407407407,
+    "logloss_sim": 0.07584072447275526,
+    "logloss_ref": 0.08912062434890433
+   }
+  ],
+  "by_season": {
+   "title": {
+    "2023": {
+     "n": 288,
+     "events": 15,
+     "brier_sim": 0.01611357548611111,
+     "brier_ref": 0.019249493402777776,
+     "logloss_sim": 0.05177235465921153,
+     "logloss_ref": 0.06218594564912378,
+     "brier_diff": {
+      "mean": -0.003135917916666668,
+      "low": -0.013237431904761909,
+      "high": 0.012982753478260866
+     },
+     "logloss_diff": {
+      "mean": -0.010413590989912243,
+      "low": -0.03662401932506206,
+      "high": 0.030462689551244405
+     }
+    },
+    "2024": {
+     "n": 288,
+     "events": 15,
+     "brier_sim": 0.0215481975,
+     "brier_ref": 0.011921716805555557,
+     "logloss_sim": 0.06324492537360431,
+     "logloss_ref": 0.043549203842562716,
+     "brier_diff": {
+      "mean": 0.009626480694444446,
+      "low": -0.001864231914893617,
+      "high": 0.02504338584291655
+     },
+     "logloss_diff": {
+      "mean": 0.01969572153104159,
+      "low": -0.01182841233865037,
+      "high": 0.061176005395067866
+     }
+    },
+    "2025": {
+     "n": 288,
+     "events": 15,
+     "brier_sim": 0.006085156458333333,
+     "brier_ref": 0.015555562083333332,
+     "logloss_sim": 0.025486946839523808,
+     "logloss_ref": 0.05600435038856263,
+     "brier_diff": {
+      "mean": -0.009470405625,
+      "low": -0.015034622916666665,
+      "high": -0.003779325106382979
+     },
+     "logloss_diff": {
+      "mean": -0.03051740354903882,
+      "low": -0.04633886328078135,
+      "high": -0.013227657262930676
+     }
+    }
+   },
+   "champions": {
+    "2023": {
+     "n": 288,
+     "events": 60,
+     "brier_sim": 0.040366158888888885,
+     "brier_ref": 0.03932134923611111,
+     "logloss_sim": 0.1252515236080718,
+     "logloss_ref": 0.1301257584499208,
+     "brier_diff": {
+      "mean": 0.001044809652777777,
+      "low": -0.004670332176870748,
+      "high": 0.007003149007092198
+     },
+     "logloss_diff": {
+      "mean": -0.0048742348418489975,
+      "low": -0.021590481366471986,
+      "high": 0.013860117393567094
+     }
+    },
+    "2024": {
+     "n": 288,
+     "events": 60,
+     "brier_sim": 0.039862638680555555,
+     "brier_ref": 0.053298425277777776,
+     "logloss_sim": 0.1312804693771223,
+     "logloss_ref": 0.1727052098182404,
+     "brier_diff": {
+      "mean": -0.013435786597222221,
+      "low": -0.024257759727891154,
+      "high": -0.005974294275362319
+     },
+     "logloss_diff": {
+      "mean": -0.04142474044111811,
+      "low": -0.06917715028108899,
+      "high": -0.022565007410299084
+     }
+    },
+    "2025": {
+     "n": 288,
+     "events": 60,
+     "brier_sim": 0.06361323111111111,
+     "brier_ref": 0.056200120347222215,
+     "logloss_sim": 0.19382277137211337,
+     "logloss_ref": 0.1743353765401119,
+     "brier_diff": {
+      "mean": 0.007413110763888891,
+      "low": -0.0009362022222222213,
+      "high": 0.01460440085106383
+     },
+     "logloss_diff": {
+      "mean": 0.0194873948320015,
+      "low": -0.008941310585823453,
+      "high": 0.04059607718304363
+     }
+    }
+   },
+   "relegation": {
+    "2023": {
+     "n": 288,
+     "events": 39,
+     "brier_sim": 0.04913431791666667,
+     "brier_ref": 0.054264495833333336,
+     "logloss_sim": 0.1560940840153219,
+     "logloss_ref": 0.1739436699491914,
+     "brier_diff": {
+      "mean": -0.005130177916666665,
+      "low": -0.014179417083333333,
+      "high": 0.003641987446808514
+     },
+     "logloss_diff": {
+      "mean": -0.017849585933869466,
+      "low": -0.040549631747954236,
+      "high": 0.004085149004881688
+     }
+    },
+    "2024": {
+     "n": 288,
+     "events": 39,
+     "brier_sim": 0.04040844854166667,
+     "brier_ref": 0.05276874715277778,
+     "logloss_sim": 0.13218119472412412,
+     "logloss_ref": 0.1688216962029726,
+     "brier_diff": {
+      "mean": -0.01236029861111111,
+      "low": -0.023723850884353737,
+      "high": 0.002068826666666667
+     },
+     "logloss_diff": {
+      "mean": -0.03664050147884848,
+      "low": -0.06664363369328404,
+      "high": 0.004348195533110999
+     }
+    },
+    "2025": {
+     "n": 288,
+     "events": 39,
+     "brier_sim": 0.04948302645833333,
+     "brier_ref": 0.05944026340277778,
+     "logloss_sim": 0.17337121702284936,
+     "logloss_ref": 0.20065234999967624,
+     "brier_diff": {
+      "mean": -0.00995723694444444,
+      "low": -0.01666521054421768,
+      "high": -0.0016682381944444467
+     },
+     "logloss_diff": {
+      "mean": -0.027281132976826876,
+      "low": -0.0444931814966594,
+      "high": -0.004763291317274944
+     }
+    }
+   }
+  },
+  "overall": {
+   "n": 2592,
+   "events": 342,
+   "brier_sim": 0.03629052789351852,
+   "brier_ref": 0.04022446372685186,
+   "logloss_sim": 0.11694505411021583,
+   "logloss_ref": 0.13136928453781804,
+   "brier_diff": {
+    "mean": -0.003933935833333332,
+    "low": -0.007826056727518751,
+    "high": 0.00037646374850810413
+   },
+   "logloss_diff": {
+    "mean": -0.014424230427602212,
+    "low": -0.024917767597690498,
+    "high": -0.0027232136526228684
+   }
+  },
+  "overall_2024_2025": {
+   "n": 1728,
+   "events": 228,
+   "brier_sim": 0.03683344979166667,
+   "brier_ref": 0.041530805844907405,
+   "logloss_sim": 0.11989792078488953,
+   "logloss_ref": 0.13601136446535442,
+   "brier_diff": {
+    "mean": -0.004697356053240739,
+    "low": -0.009526990080878317,
+    "high": 0.0007293660237686128
+   },
+   "logloss_diff": {
+    "mean": -0.016113443680464863,
+    "low": -0.029477178090351733,
+    "high": -0.001258353348243618
+   }
+  },
+  "by_cut_all": {
+   "10": {
+    "n": 864,
+    "events": 114,
+    "brier_sim": 0.048826298425925924,
+    "brier_ref": 0.05289943840277778,
+    "logloss_sim": 0.1555674482728341,
+    "logloss_ref": 0.17026799514825677,
+    "brier_diff": {
+     "mean": -0.004073139976851852,
+     "low": -0.011535164693678162,
+     "high": 0.004801088706561302
+    },
+    "logloss_diff": {
+     "mean": -0.014700546875422646,
+     "low": -0.035482732139016704,
+     "high": 0.009185588781294138
+    }
+   },
+   "19": {
+    "n": 864,
+    "events": 114,
+    "brier_sim": 0.036267025810185184,
+    "brier_ref": 0.04190401136574074,
+    "logloss_sim": 0.11786418880972789,
+    "logloss_ref": 0.13594103216738349,
+    "brier_diff": {
+     "mean": -0.005636985555555555,
+     "low": -0.009694805518597794,
+     "high": -0.0014524343457984104
+    },
+    "logloss_diff": {
+     "mean": -0.018076843357655567,
+     "low": -0.028762383375844323,
+     "high": -0.006567814000376495
+    }
+   },
+   "28": {
+    "n": 864,
+    "events": 114,
+    "brier_sim": 0.023778259444444446,
+    "brier_ref": 0.025869941412037037,
+    "logloss_sim": 0.07740352524808547,
+    "logloss_ref": 0.08789882629781388,
+    "brier_diff": {
+     "mean": -0.0020916819675925917,
+     "low": -0.004178944465934858,
+     "high": 3.8850814106582375e-05
+    },
+    "logloss_diff": {
+     "mean": -0.010495301049728416,
+     "low": -0.016272569462232787,
+     "high": -0.004541961785068224
+    }
+   }
+  },
+  "by_league_all": {
+   "39": {
+    "n": 540,
+    "events": 72,
+    "brier_sim": 0.026479653814814815,
+    "brier_ref": 0.034636519148148144,
+    "logloss_sim": 0.08782820423982383,
+    "logloss_ref": 0.11489683447985538,
+    "brier_diff": {
+     "mean": -0.008156865333333334,
+     "low": -0.01606289622222222,
+     "high": 0.0021376774444444454
+    },
+    "logloss_diff": {
+     "mean": -0.027068630240031543,
+     "low": -0.04959927181214816,
+     "high": 0.0049943234627126505
+    }
+   },
+   "140": {
+    "n": 540,
+    "events": 72,
+    "brier_sim": 0.028900945740740744,
+    "brier_ref": 0.03809199462962963,
+    "logloss_sim": 0.0969793451220881,
+    "logloss_ref": 0.12541498678711763,
+    "brier_diff": {
+     "mean": -0.009191048888888888,
+     "low": -0.012118943888888886,
+     "high": -0.006087367555555555
+    },
+    "logloss_diff": {
+     "mean": -0.028435641665029533,
+     "low": -0.0361886672153372,
+     "high": -0.02251945318467004
+    }
+   },
+   "135": {
+    "n": 540,
+    "events": 72,
+    "brier_sim": 0.05461141885185184,
+    "brier_ref": 0.05196989874074073,
+    "logloss_sim": 0.1762221732715035,
+    "logloss_ref": 0.17034985393167318,
+    "brier_diff": {
+     "mean": 0.0026415201111111134,
+     "low": -0.01016227022222222,
+     "high": 0.014262783
+    },
+    "logloss_diff": {
+     "mean": 0.0058723193398303,
+     "low": -0.024865759209374432,
+     "high": 0.03487474780253346
+    }
+   },
+   "78": {
+    "n": 486,
+    "events": 63,
+    "brier_sim": 0.032724572592592586,
+    "brier_ref": 0.032491799053497944,
+    "logloss_sim": 0.1029933313215691,
+    "logloss_ref": 0.1074679138608238,
+    "brier_diff": {
+     "mean": 0.00023277353909464892,
+     "low": -0.0060508814814814816,
+     "high": 0.007372397530864195
+    },
+    "logloss_diff": {
+     "mean": -0.004474582539254694,
+     "low": -0.023295460995034347,
+     "high": 0.017179020564020625
+    }
+   },
+   "61": {
+    "n": 486,
+    "events": 63,
+    "brier_sim": 0.038611555720164614,
+    "brier_ref": 0.0434848824691358,
+    "logloss_sim": 0.11956948767356491,
+    "logloss_ref": 0.13687752012015447,
+    "brier_diff": {
+     "mean": -0.004873326748971192,
+     "low": -0.007229463086419753,
+     "high": -0.00233450086419753
+    },
+    "logloss_diff": {
+     "mean": -0.01730803244658957,
+     "low": -0.023902362779774637,
+     "high": -0.01370040145641728
+    }
+   }
+  }
+ },
+ "sanction_check": [
+  {
+   "league": 39,
+   "season": 2023,
+   "adjustments": {
+    "Everton": -8,
+    "Nottingham Forest": -4
+   },
+   "events_unchanged": true
+  }
+ ],
+ "cut_points": [
+  {
+   "league": 39,
+   "season": 2023,
+   "round": 10,
+   "cut": "2023-10-30",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 480,
+   "history_last_date": "2023-10-29",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2023,
+   "round": 19,
+   "cut": "2023-12-31",
+   "played_at_cut": 194,
+   "pending": 186,
+   "history_matches": 574,
+   "history_last_date": "2023-12-30",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2023,
+   "round": 28,
+   "cut": "2024-03-17",
+   "played_at_cut": 282,
+   "pending": 98,
+   "history_matches": 662,
+   "history_last_date": "2024-03-16",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2024,
+   "round": 10,
+   "cut": "2024-11-05",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 860,
+   "history_last_date": "2024-11-04",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2024,
+   "round": 19,
+   "cut": "2025-01-05",
+   "played_at_cut": 196,
+   "pending": 184,
+   "history_matches": 956,
+   "history_last_date": "2025-01-04",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2024,
+   "round": 28,
+   "cut": "2025-03-10",
+   "played_at_cut": 280,
+   "pending": 100,
+   "history_matches": 1040,
+   "history_last_date": "2025-03-09",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2025,
+   "round": 10,
+   "cut": "2025-11-04",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 1240,
+   "history_last_date": "2025-11-03",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2025,
+   "round": 19,
+   "cut": "2026-01-02",
+   "played_at_cut": 190,
+   "pending": 190,
+   "history_matches": 1330,
+   "history_last_date": "2026-01-01",
+   "history_before_cut": true
+  },
+  {
+   "league": 39,
+   "season": 2025,
+   "round": 28,
+   "cut": "2026-03-02",
+   "played_at_cut": 281,
+   "pending": 99,
+   "history_matches": 1421,
+   "history_last_date": "2026-03-01",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2023,
+   "round": 10,
+   "cut": "2023-10-28",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 480,
+   "history_last_date": "2023-10-27",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2023,
+   "round": 19,
+   "cut": "2024-01-05",
+   "played_at_cut": 190,
+   "pending": 190,
+   "history_matches": 570,
+   "history_last_date": "2024-01-04",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2023,
+   "round": 28,
+   "cut": "2024-03-16",
+   "played_at_cut": 280,
+   "pending": 100,
+   "history_matches": 660,
+   "history_last_date": "2024-03-15",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2024,
+   "round": 10,
+   "cut": "2024-10-22",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 860,
+   "history_last_date": "2024-10-21",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2024,
+   "round": 19,
+   "cut": "2025-01-14",
+   "played_at_cut": 190,
+   "pending": 190,
+   "history_matches": 950,
+   "history_last_date": "2025-01-13",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2024,
+   "round": 28,
+   "cut": "2025-03-30",
+   "played_at_cut": 283,
+   "pending": 97,
+   "history_matches": 1043,
+   "history_last_date": "2025-03-29",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2025,
+   "round": 10,
+   "cut": "2025-10-28",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 1240,
+   "history_last_date": "2025-10-27",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2025,
+   "round": 19,
+   "cut": "2026-01-17",
+   "played_at_cut": 190,
+   "pending": 190,
+   "history_matches": 1330,
+   "history_last_date": "2026-01-16",
+   "history_before_cut": true
+  },
+  {
+   "league": 140,
+   "season": 2025,
+   "round": 28,
+   "cut": "2026-03-17",
+   "played_at_cut": 280,
+   "pending": 100,
+   "history_matches": 1420,
+   "history_last_date": "2026-03-16",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2023,
+   "round": 10,
+   "cut": "2023-10-31",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 480,
+   "history_last_date": "2023-10-30",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2023,
+   "round": 19,
+   "cut": "2024-01-08",
+   "played_at_cut": 190,
+   "pending": 190,
+   "history_matches": 570,
+   "history_last_date": "2024-01-07",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2023,
+   "round": 28,
+   "cut": "2024-03-12",
+   "played_at_cut": 280,
+   "pending": 100,
+   "history_matches": 660,
+   "history_last_date": "2024-03-11",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2024,
+   "round": 10,
+   "cut": "2024-11-03",
+   "played_at_cut": 102,
+   "pending": 278,
+   "history_matches": 862,
+   "history_last_date": "2024-11-02",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2024,
+   "round": 19,
+   "cut": "2025-01-12",
+   "played_at_cut": 190,
+   "pending": 190,
+   "history_matches": 950,
+   "history_last_date": "2025-01-11",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2024,
+   "round": 28,
+   "cut": "2025-03-11",
+   "played_at_cut": 280,
+   "pending": 100,
+   "history_matches": 1040,
+   "history_last_date": "2025-03-10",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2025,
+   "round": 10,
+   "cut": "2025-11-04",
+   "played_at_cut": 100,
+   "pending": 280,
+   "history_matches": 1240,
+   "history_last_date": "2025-11-03",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2025,
+   "round": 19,
+   "cut": "2026-01-11",
+   "played_at_cut": 190,
+   "pending": 190,
+   "history_matches": 1330,
+   "history_last_date": "2026-01-10",
+   "history_before_cut": true
+  },
+  {
+   "league": 135,
+   "season": 2025,
+   "round": 28,
+   "cut": "2026-03-10",
+   "played_at_cut": 280,
+   "pending": 100,
+   "history_matches": 1420,
+   "history_last_date": "2026-03-09",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2023,
+   "round": 10,
+   "cut": "2023-11-06",
+   "played_at_cut": 90,
+   "pending": 216,
+   "history_matches": 396,
+   "history_last_date": "2023-11-05",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2023,
+   "round": 19,
+   "cut": "2024-02-03",
+   "played_at_cut": 171,
+   "pending": 135,
+   "history_matches": 477,
+   "history_last_date": "2024-02-02",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2023,
+   "round": 28,
+   "cut": "2024-04-08",
+   "played_at_cut": 252,
+   "pending": 54,
+   "history_matches": 558,
+   "history_last_date": "2024-04-07",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2024,
+   "round": 10,
+   "cut": "2024-11-11",
+   "played_at_cut": 90,
+   "pending": 216,
+   "history_matches": 702,
+   "history_last_date": "2024-11-10",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2024,
+   "round": 19,
+   "cut": "2025-01-27",
+   "played_at_cut": 171,
+   "pending": 135,
+   "history_matches": 783,
+   "history_last_date": "2025-01-26",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2024,
+   "round": 28,
+   "cut": "2025-04-07",
+   "played_at_cut": 252,
+   "pending": 54,
+   "history_matches": 864,
+   "history_last_date": "2025-04-06",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2025,
+   "round": 10,
+   "cut": "2025-11-10",
+   "played_at_cut": 90,
+   "pending": 216,
+   "history_matches": 1008,
+   "history_last_date": "2025-11-09",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2025,
+   "round": 19,
+   "cut": "2026-01-31",
+   "played_at_cut": 171,
+   "pending": 135,
+   "history_matches": 1089,
+   "history_last_date": "2026-01-30",
+   "history_before_cut": true
+  },
+  {
+   "league": 78,
+   "season": 2025,
+   "round": 28,
+   "cut": "2026-04-06",
+   "played_at_cut": 252,
+   "pending": 54,
+   "history_matches": 1170,
+   "history_last_date": "2026-04-05",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2023,
+   "round": 10,
+   "cut": "2023-11-05",
+   "played_at_cut": 91,
+   "pending": 215,
+   "history_matches": 471,
+   "history_last_date": "2023-11-04",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2023,
+   "round": 19,
+   "cut": "2024-01-29",
+   "played_at_cut": 171,
+   "pending": 135,
+   "history_matches": 551,
+   "history_last_date": "2024-01-28",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2023,
+   "round": 28,
+   "cut": "2024-04-08",
+   "played_at_cut": 252,
+   "pending": 54,
+   "history_matches": 632,
+   "history_last_date": "2024-04-07",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2024,
+   "round": 10,
+   "cut": "2024-11-04",
+   "played_at_cut": 90,
+   "pending": 216,
+   "history_matches": 776,
+   "history_last_date": "2024-11-03",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2024,
+   "round": 19,
+   "cut": "2025-01-27",
+   "played_at_cut": 171,
+   "pending": 135,
+   "history_matches": 857,
+   "history_last_date": "2025-01-26",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2024,
+   "round": 28,
+   "cut": "2025-04-07",
+   "played_at_cut": 252,
+   "pending": 54,
+   "history_matches": 938,
+   "history_last_date": "2025-04-06",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2025,
+   "round": 10,
+   "cut": "2025-10-30",
+   "played_at_cut": 90,
+   "pending": 216,
+   "history_matches": 1082,
+   "history_last_date": "2025-10-29",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2025,
+   "round": 19,
+   "cut": "2026-01-26",
+   "played_at_cut": 171,
+   "pending": 135,
+   "history_matches": 1163,
+   "history_last_date": "2026-01-25",
+   "history_before_cut": true
+  },
+  {
+   "league": 61,
+   "season": 2025,
+   "round": 28,
+   "cut": "2026-04-11",
+   "played_at_cut": 253,
+   "pending": 53,
+   "history_matches": 1245,
+   "history_last_date": "2026-04-10",
+   "history_before_cut": true
+  }
+ ]
+}

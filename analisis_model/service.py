@@ -36,6 +36,14 @@ Fuerza de cada equipo (página «Comparativa»): GET /ratings y GET
 /ratings/history (ver analisis_model/ratings.py). Salen de los mismos ajustes
 de /predictions; no hay modelos ni parámetros nuevos.
 
+Escenarios (página «Escenarios»): GET /simulation, POST /simulation y POST
+/hypothetical (ver analisis_model/scenarios.py). Simulación Monte Carlo del
+resto de la temporada con el mismo Dixon-Coles de /predictions (ratings de hoy
+fijos) y partido hipotético entre dos equipos de la misma liga. Zonas y
+desempates en config/zonas.json; resumen de la validación en
+reports/escenarios-validacion.json (run_escenarios.py). Liga MX queda
+desactivada hasta el Clausura 2027.
+
 Los modelos ajustados se guardan en memoria por fecha de corte: pedir varios
 partidos del mismo día ajusta Elo y Dixon-Coles una sola vez. La clave incluye
 una huella del historial, así que si el backend carga nuevos resultados o
@@ -50,7 +58,7 @@ from collections import OrderedDict
 from datetime import datetime
 from contextlib import asynccontextmanager
 from dataclasses import dataclass
-from typing import Callable
+from typing import Callable, Literal
 
 import pandas as pd
 from fastapi import FastAPI, HTTPException, Request
@@ -76,6 +84,16 @@ from .extra_data import load_extra_matches, load_referees
 from .extra_markets import APPROVED_FILE, ExtraMarkets, load_approved
 from .history import HistoryLoader, add_phase_from_round
 from .ratings import RatingsError, RatingsService
+from .scenarios import (
+    MAX_FIXED_GOALS,
+    MAX_FIXED_RESULTS,
+    VALIDATION_FILE,
+    ZONES_FILE,
+    ScenarioError,
+    ScenarioService,
+    load_validation,
+    load_zones,
+)
 from .market import (
     ODDS_FILE,
     TEAM_MAP_FILE,
@@ -531,6 +549,25 @@ class PredictionRequest(BaseModel):
     fixture_ids: list[int] = Field(min_length=1, max_length=MAX_FIXTURES_PER_CALL, description="Ids de API-Football")
 
 
+class FixedResult(BaseModel):
+    fixture_id: int = Field(description="Id de API-Football de un partido pendiente")
+    result: Literal["home", "draw", "away"] | None = Field(None, description="Resultado (local, empate o visitante)")
+    home_goals: int | None = Field(None, ge=0, le=MAX_FIXED_GOALS, description="Marcador exacto: goles del local")
+    away_goals: int | None = Field(None, ge=0, le=MAX_FIXED_GOALS, description="Marcador exacto: goles del visitante")
+
+
+class SimulationRequest(BaseModel):
+    league: int
+    fixed_results: list[FixedResult] = Field(default_factory=list, max_length=MAX_FIXED_RESULTS)
+
+
+class HypotheticalRequest(BaseModel):
+    league: int
+    home_team_id: int = Field(description="Id de API-Football del primer equipo (el local si venue = home)")
+    away_team_id: int = Field(description="Id de API-Football del segundo equipo")
+    venue: Literal["home", "neutral"] = "home"
+
+
 def create_app(
     matches_loader: Callable[[], pd.DataFrame] | None = None,
     fixtures_loader: Callable[[list[int]], pd.DataFrame] = load_fixtures,
@@ -542,6 +579,10 @@ def create_app(
     performance_path=PERFORMANCE_FILE,
     precompute_ratings: bool = False,
     ratings_fixtures_loader: Callable[[int], pd.DataFrame] | None = None,
+    zones_path=ZONES_FILE,
+    validation_path=VALIDATION_FILE,
+    precompute_simulations: bool = False,
+    scenario_kwargs: dict | None = None,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
@@ -586,6 +627,19 @@ def create_app(
             worker.start()
         else:
             worker = None
+        validation, validation_error = load_validation(validation_path)
+        if validation is None:
+            log.warning("%s /simulation responderá sin resumen de validación.", validation_error)
+        app.state.scenarios = ScenarioService(predictors, names, zones=load_zones(zones_path), validation=validation,
+                                              validation_error=validation_error, fingerprint=history_fingerprint,
+                                              **(scenario_kwargs or {}))
+        if precompute_simulations and predictors:
+            # simulación base de hoy de cada liga, en segundo plano (después de que el servicio ya responde)
+            sim_worker = threading.Thread(target=app.state.scenarios.precompute, name="simulation-precompute",
+                                          daemon=True)
+            sim_worker.start()
+        else:
+            sim_worker = None
         if app.state.performance is None:
             log.warning("%s GET /performance responderá 503.", app.state.performance_error)
         app.state.predictor = LeagueRouter(predictors, fixtures_loader) if predictors else None
@@ -593,8 +647,10 @@ def create_app(
             log.warning("Sin parámetros: /predictions responderá 503.")
         yield
         app.state.ratings.stop()
-        if worker is not None:
-            worker.join(timeout=10)
+        app.state.scenarios.stop()
+        for w in (worker, sim_worker):
+            if w is not None:
+                w.join(timeout=10)
 
     app = FastAPI(title="analisis-dep-model", version="1.0", lifespan=lifespan)
 
@@ -638,6 +694,16 @@ def create_app(
             "extra_markets": extra_markets_health(request.app.state.extra_approved, request.app.state.predictors),
             # nuevo: precálculo de /ratings/history (idle, running, ready o error)
             "ratings": request.app.state.ratings.status,
+            # nuevo: página «Escenarios» (GET/POST /simulation, POST /hypothetical)
+            "simulation": {
+                **request.app.state.scenarios.status,
+                "enabled_leagues": request.app.state.scenarios.enabled_leagues(),
+                "zones_file": "config/zonas.json",
+                "validation": {"loaded": request.app.state.scenarios.validation is not None,
+                               "file": "reports/escenarios-validacion.json",
+                               "generated_at": (request.app.state.scenarios.validation or {}).get("generated"),
+                               "error": request.app.state.scenarios.validation_error},
+            },
             # nuevo: datos de la página «Desempeño del modelo» (GET /performance)
             "performance": {
                 "loaded": request.app.state.performance is not None,
@@ -684,6 +750,38 @@ def create_app(
             raise HTTPException(422, "team acepta uno o dos ids de API-Football separados por coma.") from None
         return _ratings_call(lambda: request.app.state.ratings.history(league, ids))
 
+    def _scenario_call(fn):
+        try:
+            return fn()
+        except ScenarioError as e:
+            raise HTTPException(e.status, {"code": e.code, "message": e.message}) from e
+        except Exception as e:
+            log.exception("Error en escenarios")
+            raise HTTPException(503, {"code": "unavailable",
+                                      "message": f"No se pudo leer MySQL o simular: {e.__class__.__name__}"}) from e
+
+    @app.get("/simulation")
+    def simulation(request: Request, league: int):
+        """Simulación base del resto de la temporada (10,000 simulaciones, ratings
+        de hoy fijos), en caché por liga y día."""
+        return _scenario_call(lambda: request.app.state.scenarios.simulation(league))
+
+    @app.post("/simulation")
+    def simulation_scenario(body: SimulationRequest, request: Request):
+        """Escenario «¿y si…?»: resultados fijados de partidos pendientes, misma
+        semilla que la base y diferencia contra la base por equipo."""
+        fixed = [f.model_dump() for f in body.fixed_results]
+        if not fixed:
+            return _scenario_call(lambda: request.app.state.scenarios.simulation(body.league))
+        return _scenario_call(lambda: request.app.state.scenarios.scenario(body.league, fixed))
+
+    @app.post("/hypothetical")
+    def hypothetical(body: HypotheticalRequest, request: Request):
+        """Partido hipotético entre dos equipos de la misma liga, de local o en
+        cancha neutral, con los ratings de hoy."""
+        return _scenario_call(lambda: request.app.state.scenarios.hypothetical(
+            body.league, body.home_team_id, body.away_team_id, body.venue))
+
     @app.get("/performance")
     def performance(request: Request):
         """reports/desempeno.json tal cual (run_desempeno.py), leído al arrancar."""
@@ -707,4 +805,4 @@ def create_app(
 
 
 # serve.py: la historia de /ratings/history se precalcula en segundo plano al arrancar
-app = create_app(precompute_ratings=True)
+app = create_app(precompute_ratings=True, precompute_simulations=True)
