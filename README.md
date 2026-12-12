@@ -45,6 +45,9 @@ python run_desempeno.py --regenerar  # rehace las regeneradas (Liga MX 2023 y 20
 # Página «Escenarios»: backtest del simulador de temporada (Europa 2023–2025, cortes en las jornadas 10, 19 y 28)
 python run_escenarios.py   # escribe reports/escenarios-validacion.md y .json (≈30 s); reiniciar serve.py después
 
+# Estudio de viabilidad: Champions, Europa League y Conference entre equipos de las cinco ligas (no toca el servicio)
+python run_uefa.py   # escribe reports/europa-viabilidad.md y .json; sin datos de 2022–2024 no evalúa la prueba final
+
 # Predicción Dixon-Coles de un partido
 python predict.py --equipos
 python predict.py "America" "Chivas" --fecha 2025-03-15
@@ -133,6 +136,8 @@ Solo lo usa el backend `../analisis-dep-api` en la misma máquina; no tiene CORS
 - `analisis_model/service.py` y `serve.py`: servicio FastAPI.
 - `analisis_model/scenarios.py`: simulación de temporada, desempates, escenarios y partido hipotético;
   `config/zonas.json`: zonas y desempates por liga; `run_escenarios.py`: su validación.
+- `analisis_model/uefa.py`, `run_uefa.py` y `uefa_report.py`: estudio de competiciones europeas (fuerza por liga,
+  Dixon-Coles conjunto y Elo único). El servicio no los usa.
 - `tests/`: pruebas con pytest.
 - `analisis_model/config.py`: parámetros por defecto y rejillas de búsqueda.
 - `reports/`: reportes, `params.json` (lo que usa el servicio; hoy igual a `params-v1.json`), `params-v2.json` (elegido por `run_evaluation.py`, no activo), `seleccion.json` y `final-2024.json`
