@@ -1,14 +1,14 @@
 # Validación del simulador de temporada (página «Escenarios»)
 
-Generado: 2026-12-10 08:55 con `python run_escenarios.py`. 10,000 simulaciones por punto de corte, semilla 20261210.
+Generado: 2026-12-18 19:27 con `python run_escenarios.py`. 10,000 simulaciones por punto de corte, semilla 20261210.
 
 ## Resumen
 
 **El simulador le gana a la referencia simple en los tres eventos.**
 
-- **Título**: log loss 0.0468 contra 0.0539 de la referencia (diferencia -0.0071 (-0.0266 a +0.0160)); Brier 0.0146 contra 0.0156. Resultado: mejor, pero sin claridad estadística. Calibración: bien calibrado (ni demasiado confiado ni poco confiado) (pendiente 1.15).
+- **Título**: log loss 0.0465 contra 0.0539 de la referencia (diferencia -0.0074 (-0.0268 a +0.0154)); Brier 0.0145 contra 0.0156. Resultado: mejor, pero sin claridad estadística. Calibración: poco confiado (sus probabilidades son más tímidas de lo que justifica lo que pasó) (pendiente 1.15).
 - **Puestos de Champions**: log loss 0.1501 contra 0.1591 de la referencia (diferencia -0.0089 (-0.0272 a +0.0086)); Brier 0.0479 contra 0.0496. Resultado: mejor, pero sin claridad estadística. Calibración: bien calibrado (ni demasiado confiado ni poco confiado) (pendiente 0.97).
-- **Descenso directo**: log loss 0.1539 contra 0.1811 de la referencia (diferencia -0.0273 (-0.0424 a -0.0103)); Brier 0.0463 contra 0.0555. Resultado: mejor con claridad. Calibración: bien calibrado (ni demasiado confiado ni poco confiado) (pendiente 0.98).
+- **Descenso directo**: log loss 0.1541 contra 0.1811 de la referencia (diferencia -0.0270 (-0.0422 a -0.0100)); Brier 0.0463 contra 0.0555. Resultado: mejor con claridad. Calibración: bien calibrado (ni demasiado confiado ni poco confiado) (pendiente 0.97).
 
 Diferencias = simulador − referencia por equipo y evento; negativo = el simulador es mejor. Entre paréntesis, intervalo de confianza del 95 % con bootstrap por bloques de liga y temporada.
 
@@ -27,11 +27,11 @@ Diferencias = simulador − referencia por equipo y evento; negativo = el simula
 
 | Evento | Predicciones | Veces que pasó | Brier simulador | Brier referencia | Log loss simulador | Log loss referencia | Diferencia de log loss (IC 95 %) |
 |---|---:|---:|---:|---:|---:|---:|---|
-| Título | 864 | 45 | 0.0146 | 0.0156 | 0.0468 | 0.0539 | -0.0071 (-0.0266 a +0.0160) |
+| Título | 864 | 45 | 0.0145 | 0.0156 | 0.0465 | 0.0539 | -0.0074 (-0.0268 a +0.0154) |
 | Puestos de Champions | 864 | 180 | 0.0479 | 0.0496 | 0.1501 | 0.1591 | -0.0089 (-0.0272 a +0.0086) |
-| Descenso directo | 864 | 117 | 0.0463 | 0.0555 | 0.1539 | 0.1811 | -0.0273 (-0.0424 a -0.0103) |
-| **Los tres** | 2592 | 342 | 0.0363 | 0.0402 | 0.1169 | 0.1314 | -0.0144 (-0.0249 a -0.0027) |
-| Los tres, solo 2024/25 y 2025/26 | 1728 | 228 | 0.0368 | 0.0415 | 0.1199 | 0.1360 | -0.0161 (-0.0295 a -0.0013) |
+| Descenso directo | 864 | 117 | 0.0463 | 0.0555 | 0.1541 | 0.1811 | -0.0270 (-0.0422 a -0.0100) |
+| **Los tres** | 2592 | 342 | 0.0363 | 0.0402 | 0.1169 | 0.1314 | -0.0144 (-0.0249 a -0.0028) |
+| Los tres, solo 2024/25 y 2025/26 | 1728 | 228 | 0.0368 | 0.0415 | 0.1198 | 0.1360 | -0.0162 (-0.0294 a -0.0015) |
 
 La última fila excluye 2023/24, la temporada con que se eligieron los parámetros de Dixon-Coles (`tuned_on_season: 2023`); 2024/25 y 2025/26 son prueba limpia.
 
@@ -39,15 +39,15 @@ La última fila excluye 2023/24, la temporada con que se eligieron los parámetr
 
 | Corte | Evento | Brier simulador | Brier referencia | Log loss simulador | Log loss referencia | Diferencia de log loss (IC 95 %) |
 |---|---|---:|---:|---:|---:|---|
-| Jornada 10 | Título | 0.0218 | 0.0214 | 0.0689 | 0.0718 | -0.0029 (-0.0443 a +0.0419) |
+| Jornada 10 | Título | 0.0218 | 0.0214 | 0.0688 | 0.0718 | -0.0029 (-0.0446 a +0.0419) |
 | Jornada 10 | Puestos de Champions | 0.0636 | 0.0629 | 0.1948 | 0.1978 | -0.0030 (-0.0304 a +0.0250) |
-| Jornada 10 | Descenso directo | 0.0611 | 0.0744 | 0.2030 | 0.2412 | -0.0382 (-0.0682 a -0.0075) |
-| Jornada 19 | Título | 0.0144 | 0.0172 | 0.0473 | 0.0597 | -0.0124 (-0.0294 a +0.0109) |
+| Jornada 10 | Descenso directo | 0.0611 | 0.0744 | 0.2039 | 0.2412 | -0.0373 (-0.0667 a -0.0069) |
+| Jornada 19 | Título | 0.0143 | 0.0172 | 0.0471 | 0.0597 | -0.0126 (-0.0295 a +0.0104) |
 | Jornada 19 | Puestos de Champions | 0.0454 | 0.0495 | 0.1436 | 0.1589 | -0.0153 (-0.0359 a +0.0060) |
-| Jornada 19 | Descenso directo | 0.0490 | 0.0590 | 0.1627 | 0.1892 | -0.0265 (-0.0405 a -0.0104) |
-| Jornada 28 | Título | 0.0075 | 0.0081 | 0.0244 | 0.0303 | -0.0059 (-0.0135 a +0.0026) |
+| Jornada 19 | Descenso directo | 0.0490 | 0.0590 | 0.1628 | 0.1892 | -0.0264 (-0.0406 a -0.0100) |
+| Jornada 28 | Título | 0.0073 | 0.0081 | 0.0237 | 0.0303 | -0.0066 (-0.0136 a +0.0007) |
 | Jornada 28 | Puestos de Champions | 0.0348 | 0.0365 | 0.1119 | 0.1204 | -0.0085 (-0.0251 a +0.0081) |
-| Jornada 28 | Descenso directo | 0.0290 | 0.0330 | 0.0960 | 0.1130 | -0.0170 (-0.0304 a -0.0003) |
+| Jornada 28 | Descenso directo | 0.0289 | 0.0330 | 0.0957 | 0.1130 | -0.0173 (-0.0307 a -0.0005) |
 
 ## Por temporada
 
@@ -55,13 +55,13 @@ La última fila excluye 2023/24, la temporada con que se eligieron los parámetr
 |---|---|---:|---:|---:|---:|
 | 2023/24 | Título | 0.0161 | 0.0192 | 0.0518 | 0.0622 |
 | 2023/24 | Puestos de Champions | 0.0404 | 0.0393 | 0.1253 | 0.1301 |
-| 2023/24 | Descenso directo | 0.0491 | 0.0543 | 0.1561 | 0.1739 |
-| 2024/25 | Título | 0.0215 | 0.0119 | 0.0632 | 0.0435 |
+| 2023/24 | Descenso directo | 0.0491 | 0.0543 | 0.1563 | 0.1739 |
+| 2024/25 | Título | 0.0213 | 0.0119 | 0.0625 | 0.0435 |
 | 2024/25 | Puestos de Champions | 0.0399 | 0.0533 | 0.1313 | 0.1727 |
-| 2024/25 | Descenso directo | 0.0404 | 0.0528 | 0.1322 | 0.1688 |
-| 2025/26 | Título | 0.0061 | 0.0156 | 0.0255 | 0.0560 |
+| 2024/25 | Descenso directo | 0.0405 | 0.0528 | 0.1323 | 0.1688 |
+| 2025/26 | Título | 0.0060 | 0.0156 | 0.0253 | 0.0560 |
 | 2025/26 | Puestos de Champions | 0.0636 | 0.0562 | 0.1938 | 0.1743 |
-| 2025/26 | Descenso directo | 0.0495 | 0.0594 | 0.1734 | 0.2007 |
+| 2025/26 | Descenso directo | 0.0494 | 0.0594 | 0.1737 | 0.2007 |
 
 ## Por liga y punto de corte
 
@@ -77,9 +77,9 @@ Tres temporadas juntas en cada fila (pocas predicciones: tómalo como orientaci�
 | La Liga | Jornada 10 | 60 | 3 | 0.0296 | 0.0399 | 0.0846 | 0.1195 | simulador |
 | La Liga | Jornada 19 | 60 | 3 | 0.0212 | 0.0327 | 0.0671 | 0.1036 | simulador |
 | La Liga | Jornada 28 | 60 | 3 | 0.0023 | 0.0087 | 0.0160 | 0.0370 | simulador |
-| Serie A | Jornada 10 | 60 | 3 | 0.0297 | 0.0195 | 0.0956 | 0.0691 | referencia |
-| Serie A | Jornada 19 | 60 | 3 | 0.0261 | 0.0202 | 0.0810 | 0.0661 | referencia |
-| Serie A | Jornada 28 | 60 | 3 | 0.0169 | 0.0119 | 0.0459 | 0.0392 | referencia |
+| Serie A | Jornada 10 | 60 | 3 | 0.0296 | 0.0195 | 0.0954 | 0.0691 | referencia |
+| Serie A | Jornada 19 | 60 | 3 | 0.0258 | 0.0202 | 0.0800 | 0.0661 | referencia |
+| Serie A | Jornada 28 | 60 | 3 | 0.0157 | 0.0119 | 0.0427 | 0.0392 | referencia |
 | Bundesliga | Jornada 10 | 54 | 3 | 0.0291 | 0.0048 | 0.0845 | 0.0273 | referencia |
 | Bundesliga | Jornada 19 | 54 | 3 | 0.0101 | 0.0066 | 0.0311 | 0.0302 | referencia |
 | Bundesliga | Jornada 28 | 54 | 3 | 0.0001 | 0.0009 | 0.0025 | 0.0090 | simulador |
@@ -117,9 +117,9 @@ Tres temporadas juntas en cada fila (pocas predicciones: tómalo como orientaci�
 | La Liga | Jornada 10 | 60 | 9 | 0.0477 | 0.0677 | 0.1612 | 0.2099 | simulador |
 | La Liga | Jornada 19 | 60 | 9 | 0.0786 | 0.0913 | 0.2452 | 0.2854 | simulador |
 | La Liga | Jornada 28 | 60 | 9 | 0.0561 | 0.0583 | 0.1889 | 0.1922 | simulador |
-| Serie A | Jornada 10 | 60 | 9 | 0.1297 | 0.1260 | 0.4324 | 0.4338 | simulador |
-| Serie A | Jornada 19 | 60 | 9 | 0.0925 | 0.0910 | 0.3027 | 0.2850 | referencia |
-| Serie A | Jornada 28 | 60 | 9 | 0.0294 | 0.0335 | 0.1017 | 0.1194 | simulador |
+| Serie A | Jornada 10 | 60 | 9 | 0.1299 | 0.1260 | 0.4366 | 0.4338 | referencia |
+| Serie A | Jornada 19 | 60 | 9 | 0.0927 | 0.0910 | 0.3032 | 0.2850 | referencia |
+| Serie A | Jornada 28 | 60 | 9 | 0.0288 | 0.0335 | 0.1004 | 0.1194 | simulador |
 | Bundesliga | Jornada 10 | 54 | 6 | 0.0269 | 0.0451 | 0.0987 | 0.1428 | simulador |
 | Bundesliga | Jornada 19 | 54 | 6 | 0.0136 | 0.0323 | 0.0628 | 0.1129 | simulador |
 | Bundesliga | Jornada 28 | 54 | 6 | 0.0306 | 0.0319 | 0.0904 | 0.1014 | simulador |
@@ -133,20 +133,20 @@ De todas las veces que el modelo dio una probabilidad en ese rango, ¿qué porce
 
 ### Título
 
-Pendiente de calibración: simulador 1.15 (bien calibrado (ni demasiado confiado ni poco confiado)); referencia 1.56 (poco confiado (sus probabilidades son más tímidas de lo que justifica lo que pasó)).
+Pendiente de calibración: simulador 1.15 (poco confiado (sus probabilidades son más tímidas de lo que justifica lo que pasó)); referencia 1.56 (poco confiado (sus probabilidades son más tímidas de lo que justifica lo que pasó)).
 
 | Rango | Casos simulador | Predicho (simulador) | Pasó (simulador) | Casos referencia | Predicho (referencia) | Pasó (referencia) |
 |---|---:|---:|---:|---:|---:|---:|
 | 0%–10% | 785 | 0.3 % | 0.1 % | 768 | 0.4 % | 0.3 % |
 | 10%–20% | 21 | 14.6 % | 14.3 % | 28 | 15.1 % | 10.7 % |
-| 20%–30% | 7 | 25.2 % | 42.9 % | 12 | 24.4 % | 16.7 % |
+| 20%–30% | 7 | 25.6 % | 42.9 % | 12 | 24.4 % | 16.7 % |
 | 30%–40% | 6 | 35.5 % | 33.3 % | 16 | 35.2 % | 25.0 % |
 | 40%–50% | 3 | 44.1 % | 66.7 % | 5 | 45.5 % | 20.0 % |
-| 50%–60% | 6 | 55.7 % | 50.0 % | 5 | 55.8 % | 80.0 % |
-| 60%–70% | 3 | 62.3 % | 33.3 % | 7 | 64.3 % | 100.0 % |
-| 70%–80% | 5 | 74.9 % | 80.0 % | 5 | 75.1 % | 100.0 % |
-| 80%–90% | 11 | 83.1 % | 81.8 % | 11 | 85.3 % | 90.9 % |
-| 90%–100% | 17 | 97.6 % | 100.0 % | 7 | 96.5 % | 100.0 % |
+| 50%–60% | 6 | 55.8 % | 50.0 % | 5 | 55.8 % | 80.0 % |
+| 60%–70% | 3 | 61.4 % | 33.3 % | 7 | 64.3 % | 100.0 % |
+| 70%–80% | 6 | 75.7 % | 66.7 % | 5 | 75.1 % | 100.0 % |
+| 80%–90% | 10 | 83.5 % | 90.0 % | 11 | 85.3 % | 90.9 % |
+| 90%–100% | 17 | 97.7 % | 100.0 % | 7 | 96.5 % | 100.0 % |
 
 ### Puestos de Champions
 
@@ -167,28 +167,28 @@ Pendiente de calibración: simulador 0.97 (bien calibrado (ni demasiado confiado
 
 ### Descenso directo
 
-Pendiente de calibración: simulador 0.98 (bien calibrado (ni demasiado confiado ni poco confiado)); referencia 1.03 (bien calibrado (ni demasiado confiado ni poco confiado)).
+Pendiente de calibración: simulador 0.97 (bien calibrado (ni demasiado confiado ni poco confiado)); referencia 1.03 (bien calibrado (ni demasiado confiado ni poco confiado)).
 
 | Rango | Casos simulador | Predicho (simulador) | Pasó (simulador) | Casos referencia | Predicho (referencia) | Pasó (referencia) |
 |---|---:|---:|---:|---:|---:|---:|
 | 0%–10% | 643 | 0.9 % | 1.6 % | 614 | 1.1 % | 1.6 % |
-| 10%–20% | 48 | 15.0 % | 16.7 % | 64 | 15.1 % | 9.4 % |
-| 20%–30% | 34 | 24.6 % | 11.8 % | 45 | 25.3 % | 20.0 % |
-| 30%–40% | 23 | 34.6 % | 13.0 % | 21 | 34.6 % | 23.8 % |
-| 40%–50% | 14 | 44.9 % | 64.3 % | 25 | 45.0 % | 52.0 % |
-| 50%–60% | 17 | 54.5 % | 52.9 % | 18 | 54.6 % | 72.2 % |
-| 60%–70% | 12 | 63.7 % | 66.7 % | 25 | 64.1 % | 64.0 % |
-| 70%–80% | 18 | 75.7 % | 83.3 % | 18 | 74.6 % | 72.2 % |
-| 80%–90% | 18 | 84.5 % | 77.8 % | 12 | 86.9 % | 83.3 % |
-| 90%–100% | 37 | 97.1 % | 100.0 % | 22 | 96.1 % | 100.0 % |
+| 10%–20% | 48 | 14.9 % | 16.7 % | 64 | 15.1 % | 9.4 % |
+| 20%–30% | 33 | 24.4 % | 12.1 % | 45 | 25.3 % | 20.0 % |
+| 30%–40% | 24 | 34.4 % | 12.5 % | 21 | 34.6 % | 23.8 % |
+| 40%–50% | 14 | 45.1 % | 64.3 % | 25 | 45.0 % | 52.0 % |
+| 50%–60% | 16 | 54.3 % | 50.0 % | 18 | 54.6 % | 72.2 % |
+| 60%–70% | 13 | 63.5 % | 69.2 % | 25 | 64.1 % | 64.0 % |
+| 70%–80% | 18 | 75.8 % | 83.3 % | 18 | 74.6 % | 72.2 % |
+| 80%–90% | 17 | 84.2 % | 76.5 % | 12 | 86.9 % | 83.3 % |
+| 90%–100% | 38 | 96.9 % | 100.0 % | 22 | 96.1 % | 100.0 % |
 
 ## ¿Qué tan confiado resultó?
 
-- **Título**: bien calibrado (ni demasiado confiado ni poco confiado). Pendiente 1.15. En los rangos altos: en 80%–90% dijo 83 % en promedio y pasó 82 % (11 casos); en 90%–100% dijo 98 % en promedio y pasó 100 % (17 casos).
+- **Título**: poco confiado (sus probabilidades son más tímidas de lo que justifica lo que pasó). Pendiente 1.15. En los rangos altos: en 80%–90% dijo 83 % en promedio y pasó 90 % (10 casos); en 90%–100% dijo 98 % en promedio y pasó 100 % (17 casos).
 - **Puestos de Champions**: bien calibrado (ni demasiado confiado ni poco confiado). Pendiente 0.97. En los rangos altos: en 50%–60% dijo 55 % en promedio y pasó 65 % (20 casos); en 60%–70% dijo 65 % en promedio y pasó 72 % (18 casos); en 70%–80% dijo 75 % en promedio y pasó 78 % (18 casos); en 80%–90% dijo 85 % en promedio y pasó 72 % (18 casos); en 90%–100% dijo 99 % en promedio y pasó 97 % (98 casos).
-- **Descenso directo**: bien calibrado (ni demasiado confiado ni poco confiado). Pendiente 0.98. En los rangos altos: en 50%–60% dijo 54 % en promedio y pasó 53 % (17 casos); en 60%–70% dijo 64 % en promedio y pasó 67 % (12 casos); en 70%–80% dijo 76 % en promedio y pasó 83 % (18 casos); en 80%–90% dijo 85 % en promedio y pasó 78 % (18 casos); en 90%–100% dijo 97 % en promedio y pasó 100 % (37 casos).
+- **Descenso directo**: bien calibrado (ni demasiado confiado ni poco confiado). Pendiente 0.97. En los rangos altos: en 50%–60% dijo 54 % en promedio y pasó 50 % (16 casos); en 60%–70% dijo 63 % en promedio y pasó 69 % (13 casos); en 70%–80% dijo 76 % en promedio y pasó 83 % (18 casos); en 80%–90% dijo 84 % en promedio y pasó 76 % (17 casos); en 90%–100% dijo 97 % en promedio y pasó 100 % (38 casos).
 
-La simulación deja fijos los ratings del día del corte. En la realidad, la fuerza de los equipos cambia (lesiones, fichajes, entrenadores), así que el futuro es más incierto de lo que el simulador supone; eso podría hacerlo demasiado confiado, más mientras más temporada falta. En estas tres temporadas no se notó: las pendientes de calibración quedaron entre 0.97 y 1.15, cerca de 1.
+La simulación deja fijos los ratings del día del corte. En la realidad, la fuerza de los equipos cambia (lesiones, fichajes, entrenadores), así que el futuro es más incierto de lo que el simulador supone; eso podría hacerlo demasiado confiado, más mientras más temporada falta. En estas tres temporadas sí se notó en algún evento (pendientes de 0.97 a 1.15).
 
 ### Los fallos más grandes
 
@@ -196,11 +196,11 @@ Las predicciones del simulador que más castigó el log loss (algo que pasó con
 
 | Liga | Temporada | Corte | Equipo | Evento | Simulador | Referencia | ¿Pasó? | Lugar final |
 |---|---|---|---|---|---:|---:|---|---:|
-| Serie A | 2025/26 | Jornada 10 | Cremonese | Descenso directo | 0.8 % | 0.3 % | sí | 18 |
+| Serie A | 2025/26 | Jornada 10 | Cremonese | Descenso directo | 0.7 % | 0.3 % | sí | 18 |
 | Serie A | 2025/26 | Jornada 28 | AC Milan | Puestos de Champions | 98.2 % | 95.9 % | no | 5 |
 | La Liga | 2025/26 | Jornada 28 | Girona | Descenso directo | 1.9 % | 3.4 % | sí | 19 |
 | Serie A | 2025/26 | Jornada 19 | Cremonese | Descenso directo | 2.0 % | 4.6 % | sí | 18 |
-| Serie A | 2023/24 | Jornada 10 | Sassuolo | Descenso directo | 3.7 % | 6.8 % | sí | 19 |
+| Serie A | 2023/24 | Jornada 10 | Sassuolo | Descenso directo | 3.6 % | 6.8 % | sí | 19 |
 | Premier League | 2025/26 | Jornada 19 | Manchester United | Puestos de Champions | 5.1 % | 16.5 % | sí | 3 |
 | La Liga | 2025/26 | Jornada 19 | Girona | Descenso directo | 5.1 % | 4.5 % | sí | 19 |
 | Bundesliga | 2024/25 | Jornada 19 | Borussia Dortmund | Puestos de Champions | 5.3 % | 3.6 % | sí | 4 |
@@ -281,7 +281,13 @@ Las predicciones del simulador que más castigó el log loss (algo que pasó con
 
 - **Sanciones de puntos**: la base no las tiene; la tabla real y la del corte salen de los resultados. Las que conocemos con seguridad en estas temporadas (Premier League 2023/24: Everton −8, Nottingham Forest −4) no cambian quién fue campeón, quién entró a Champions ni quién descendió. Si hubo otras, no están consideradas. En el servicio, los ajustes de puntos sí se toman de la tabla guardada por el backend.
 - **Ligue 1 2025/26**: un partido de la jornada 34 (Nantes–Toulouse) tiene estado AWD (resultado administrativo) y la base lo guarda 0-0; se usa ese marcador en la tabla final real. En el backtest siempre está entre los partidos por simular.
-- **Desempates**: los de `config/zonas.json` (valores a verificar). Los partidos de desempate que pide el reglamento en algunos casos (título o descenso) no se simulan.
+- **Desempates**: los de `config/zonas.json`. En la Serie A se simula el partido de desempate (spareggio) por el título y por el descenso cuando hay empate en puntos; en las demás ligas, los partidos de desempate que pide el reglamento en algunos casos no se simulan (después del último criterio, sorteo).
+  - Serie A 2023/24, spareggio «title»: en la realidad Inter (94) y AC Milan (75) — sin empate; se jugó en las simulaciones: J10: 6.7 %, J19: 3.6 %, J28: 0.0 %.
+  - Serie A 2023/24, spareggio «relegation»: en la realidad Empoli (36) y Frosinone (35) — sin empate; se jugó en las simulaciones: J10: 13.9 %, J19: 15.9 %, J28: 22.6 %.
+  - Serie A 2024/25, spareggio «title»: en la realidad Napoli (82) y Inter (81) — sin empate; se jugó en las simulaciones: J10: 5.3 %, J19: 4.2 %, J28: 9.4 %.
+  - Serie A 2024/25, spareggio «relegation»: en la realidad Lecce (34) y Empoli (31) — sin empate; se jugó en las simulaciones: J10: 18.6 %, J19: 20.4 %, J28: 19.8 %.
+  - Serie A 2025/26, spareggio «title»: en la realidad Inter (87) y Napoli (76) — sin empate; se jugó en las simulaciones: J10: 7.1 %, J19: 4.0 %, J28: 1.8 %.
+  - Serie A 2025/26, spareggio «relegation»: en la realidad Lecce (38) y Cremonese (34) — sin empate; se jugó en las simulaciones: J10: 17.0 %, J19: 16.0 %, J28: 11.9 %.
 - **Muestra**: 5 ligas × 3 temporadas = 15 tablas por corte. Cada corte tiene 15 campeones reales; las diferencias entre modelos por liga y corte se basan en muy pocos eventos.
 - **Ruido de simulación**: con 10,000 simulaciones, una probabilidad tiene un error de ±1 punto porcentual como máximo (95 %), mucho menor que las diferencias entre modelos.
 

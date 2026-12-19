@@ -28,8 +28,18 @@ Simulación (método Monte Carlo)
   enfrentamiento directo («h2h_…») se calculan solo con los partidos entre los
   equipos que siguen empatados en todos los criterios anteriores. Después del
   último criterio, sorteo.
+- Spareggi (hoy solo Serie A, «spareggi» en config/zonas.json): si los dos
+  equipos de una frontera (1.º-2.º, título; 17.º-18.º, descenso) terminan con
+  los mismos puntos, se juega un partido de desempate en lugar de usar los
+  criterios de la tabla. Con tres o más empatados, los criterios (la
+  «classifica avulsa») deciden quiénes quedan a los lados de la frontera y esos
+  dos lo juegan. Se sortea con Dixon-Coles (los mismos ratings fijos, partido
+  normal de liga): a un partido, en casa del mejor clasificado; a dos, con la
+  vuelta en casa del mejor clasificado y el marcador global. Un empate (a los 90
+  minutos o en el global) va directo a penales, modelados como 50 % y 50 %.
 - Zonas (campeón, Champions, Europa League, Conference, playoff de descenso,
-  descenso directo): config/zonas.json, valores a verificar cada temporada.
+  descenso directo): config/zonas.json, con la fecha en que se verificó cada
+  liga.
 
 Tabla guardada (tabla `standings` del backend, de API-Football)
 - Se compara con la calculada equipo por equipo y se explica cada diferencia.
@@ -55,7 +65,7 @@ import json
 import logging
 import threading
 import time
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from types import SimpleNamespace
 from typing import Callable
 
@@ -150,7 +160,8 @@ DEFINITIONS = {
         "title": "Desempates",
         "text": ("Si dos o más equipos terminan con los mismos puntos, se ordenan con los criterios de la liga "
                  "(diferencia de goles, goles a favor, partidos entre ellos, según la liga). Si siguen empatados, "
-                 "se sortea."),
+                 "se sortea. En la Serie A, un empate en puntos por el título o en la frontera del descenso se "
+                 "decide con un partido de desempate (spareggio), que también se simula."),
     },
 }
 
@@ -173,6 +184,13 @@ def load_zones(path=ZONES_FILE) -> dict:
         for z in lg["zones"]:
             if not z["positions"] or not all(1 <= int(p) <= int(lg["teams"]) for p in z["positions"]):
                 raise ValueError(f"{path.name}: liga {lid}: zona {z['key']} con posiciones fuera de 1..{lg['teams']}")
+        used = set()
+        for sp in lg.get("spareggi", []):
+            a, b = (int(x) for x in sp["positions"])
+            if b != a + 1 or not 1 <= a < int(lg["teams"]) or sp.get("legs") not in (1, 2) or {a, b} & used:
+                raise ValueError(f"{path.name}: liga {lid}: spareggio {sp.get('key')} inválido (dos lugares seguidos "
+                                 "dentro de la tabla, sin repetir, y legs 1 o 2)")
+            used |= {a, b}
     return cfg
 
 
@@ -187,6 +205,43 @@ def load_validation(path=VALIDATION_FILE) -> tuple[dict | None, str | None]:
 
 # ---------------------------------------------------------------- preparación
 @dataclass
+class Playoff:
+    """Partido de desempate entre los lugares `upper` y `upper` + 1 (0 =
+    primero) si terminan con los mismos puntos."""
+    key: str
+    label: str
+    upper: int
+    legs: int
+    p_better: np.ndarray  # (T, T): prob. de que i (mejor clasificado, local o local en la vuelta) le gane a j
+
+
+def _diff_pmf(m: np.ndarray) -> np.ndarray:
+    """Distribución de goles del local − goles del visitante (−G+1..G−1) de una matriz de marcadores."""
+    g = m.shape[0]
+    return np.array([np.trace(m, offset=-d) for d in range(-(g - 1), g)])
+
+
+def playoff_probabilities(dc: DixonColesModel, team_db: np.ndarray, legs: int) -> np.ndarray:
+    """(T, T): probabilidad de que el equipo i le gane el desempate al equipo j
+    siendo i el mejor clasificado. legs=1: partido único en casa de i; legs=2:
+    ida en casa de j, vuelta en casa de i, marcador global. Empate (90 minutos o
+    global): penales, 50 % y 50 %."""
+    T = len(team_db)
+    mats = {(i, j): dc.score_matrix(int(team_db[i]), int(team_db[j])) for i in range(T) for j in range(T) if i != j}
+    out = np.full((T, T), 0.5)
+    for i in range(T):
+        for j in range(T):
+            if i == j:
+                continue
+            d = _diff_pmf(mats[i, j])  # i de local: goles de i − goles de j
+            if legs == 2:
+                d = np.convolve(d, _diff_pmf(mats[j, i])[::-1])  # ida en casa de j, desde el lado de i
+            c = len(d) // 2
+            out[i, j] = d[c + 1:].sum() + 0.5 * d[c]
+    return out
+
+
+@dataclass
 class SeasonSetup:
     league: int
     season: int
@@ -198,6 +253,7 @@ class SeasonSetup:
     played: pd.DataFrame  # columnas h, a (índices de equipo), hg, ag
     pending: pd.DataFrame  # en orden fijo (kickoff, id); columnas h, a y datos del partido
     matrices: np.ndarray  # (M, G, G) Dixon-Coles de cada pendiente
+    playoffs: list = field(default_factory=list)  # [Playoff]; vacío si la liga no tiene spareggi
 
     @property
     def n(self) -> int:
@@ -216,9 +272,10 @@ def season_team_table(fx: pd.DataFrame) -> pd.DataFrame:
 
 
 def build_setup(league: int, season: int, fx: pd.DataFrame, dc: DixonColesModel, criteria: list,
-                adjustments: dict | None = None) -> SeasonSetup:
+                adjustments: dict | None = None, spareggi: list | None = None) -> SeasonSetup:
     """`fx`: TODOS los partidos de liga regular de la temporada (cualquier
-    estado). `adjustments`: {id de API-Football: puntos}."""
+    estado). `adjustments`: {id de API-Football: puntos}. `spareggi`: los de
+    config/zonas.json (sin modelo no se simulan)."""
     teams = season_team_table(fx)
     idx = {int(d): i for i, d in enumerate(teams["db_id"])}
     played_mask = is_played(fx)
@@ -237,8 +294,18 @@ def build_setup(league: int, season: int, fx: pd.DataFrame, dc: DixonColesModel,
         hit = np.flatnonzero(teams["team_id"].to_numpy() == int(api))
         if len(hit):
             adj[hit[0]] = int(pts)
-    return SeasonSetup(league, season, teams["db_id"].to_numpy(int), teams["team_id"].to_numpy(int),
-                       teams["name"].tolist(), list(criteria), adj, played, pend, mats)
+    team_db = teams["db_id"].to_numpy(int)
+    playoffs = []
+    if dc is not None:
+        probs = {}
+        for sp in spareggi or []:
+            legs = int(sp["legs"])
+            if legs not in probs:
+                probs[legs] = playoff_probabilities(dc, team_db, legs)
+            playoffs.append(Playoff(sp["key"], sp.get("label", sp["key"]), int(sp["positions"][0]) - 1, legs,
+                                    probs[legs]))
+    return SeasonSetup(league, season, team_db, teams["team_id"].to_numpy(int),
+                       teams["name"].tolist(), list(criteria), adj, played, pend, mats, playoffs)
 
 
 # ---------------------------------------------------------------- tabla
@@ -382,11 +449,34 @@ class SimResult:
     home_goals: np.ndarray | None  # (S, M) goles simulados de los pendientes
     away_goals: np.ndarray | None
     seconds: float
+    playoffs: dict = field(default_factory=dict)  # {clave: {"played": proporción, "better_won": proporción}}
 
 
 def _outcome_masks(g: int) -> dict:
     d = np.arange(g)[:, None] - np.arange(g)[None, :]
     return {"home": (d > 0).ravel(), "draw": (d == 0).ravel(), "away": (d < 0).ravel()}
+
+
+def apply_playoffs(pos: np.ndarray, points: np.ndarray, playoffs: list, u: np.ndarray) -> tuple[np.ndarray, dict]:
+    """Juega los spareggi: si los equipos de los lugares `upper` y `upper` + 1
+    tienen los mismos puntos, el de abajo pasa arriba con probabilidad
+    1 − p_better (u[:, k] ≥ p_better). Los criterios de la tabla ya los
+    ordenaron (classifica avulsa), así que con tres o más empatados juegan los
+    dos que quedaron a los lados de la frontera."""
+    pos = pos.copy()
+    S = pos.shape[0]
+    rows = np.arange(S)
+    at = np.argsort(pos, axis=1)  # equipo en cada lugar
+    info = {}
+    for k, sp in enumerate(playoffs):
+        hi, lo = at[:, sp.upper], at[:, sp.upper + 1]
+        tied = points[rows, hi] == points[rows, lo]
+        lose = tied & (u[:, k] >= sp.p_better[hi, lo])
+        pos[rows[lose], hi[lose]] = sp.upper + 1
+        pos[rows[lose], lo[lose]] = sp.upper
+        n = int(tied.sum())
+        info[sp.key] = {"played": n / S, "better_won": (1 - lose.sum() / n) if n else None}
+    return pos, info
 
 
 def simulate(setup: SeasonSetup, n_sims: int = N_SIMULATIONS, seed: int = SEED, fixed: dict | None = None,
@@ -395,7 +485,9 @@ def simulate(setup: SeasonSetup, n_sims: int = N_SIMULATIONS, seed: int = SEED, 
     Dixon-Coles de cada uno (ratings fijos). `fixed`: {índice del pendiente:
     ("score", goles local, goles visitante) o ("result", "home"|"draw"|"away")}.
     Un resultado fijado sortea el marcador solo entre los de ese resultado, con
-    el mismo número aleatorio que en la simulación base."""
+    el mismo número aleatorio que en la simulación base. Los spareggi usan
+    números al azar propios, sacados después de todos los demás (las ligas sin
+    spareggi dan exactamente lo mismo que antes)."""
     t0 = time.perf_counter()
     fixed = fixed or {}
     rng = np.random.default_rng(seed)
@@ -431,8 +523,12 @@ def simulate(setup: SeasonSetup, n_sims: int = N_SIMULATIONS, seed: int = SEED, 
     stats["points"] = stats["points"] + setup.adjustments[None, :]
     h2h = {k: sim_h2h[k] + base_h2h[k] for k in keys} if keys else None
     pos = rank_positions(stats, h2h, setup.criteria, noise)
+    playoff_info = {}
+    if setup.playoffs:
+        pos, playoff_info = apply_playoffs(pos, stats["points"], setup.playoffs,
+                                           rng.random((n_sims, len(setup.playoffs))))
     return SimResult(pos.astype(np.int16), stats["points"], hg if keep_goals else None, ag if keep_goals else None,
-                     time.perf_counter() - t0)
+                     time.perf_counter() - t0, playoff_info)
 
 
 def position_probabilities(res: SimResult, T: int) -> np.ndarray:
@@ -755,7 +851,8 @@ def as_of_cut(fx: pd.DataFrame, cut: pd.Timestamp) -> pd.DataFrame:
 
 
 def backtest_point(league: int, season: int, fx: pd.DataFrame, history: pd.DataFrame, dc_params: dict,
-                   criteria: list, round_n: int, n_sims: int = N_SIMULATIONS, seed: int = SEED) -> dict:
+                   criteria: list, round_n: int, n_sims: int = N_SIMULATIONS, seed: int = SEED,
+                   spareggi: list | None = None) -> dict:
     """Simulación desde «después de la jornada `round_n`» usando SOLO datos
     anteriores al corte: Dixon-Coles ajustado con history_before(cut) (la regla
     de siempre) y la tabla de ese día. `fx`: todos los partidos de liga
@@ -764,12 +861,13 @@ def backtest_point(league: int, season: int, fx: pd.DataFrame, history: pd.DataF
     cut = cut_date(fx, round_n)
     dc, hist = fit_as_of(DixonColesModel(**dc_params), history, cut, season)
     known = as_of_cut(fx, cut)
-    setup = build_setup(league, season, known, dc, criteria)
+    setup = build_setup(league, season, known, dc, criteria, spareggi=spareggi)
     res = simulate(setup, n_sims, seed)
     probs = position_probabilities(res, setup.n)
     table = {r["db_id"]: r for r in current_table(setup)}
     return {
         "cut": cut, "round": round_n, "setup": setup, "probs": probs, "seconds": res.seconds,
+        "playoffs": res.playoffs,
         "history_matches": len(hist), "history_last_date": hist["date"].max(),
         "points": np.array([table[d]["points"] for d in setup.team_db]),
         "played": np.array([table[d]["played"] for d in setup.team_db]),
@@ -779,7 +877,8 @@ def backtest_point(league: int, season: int, fx: pd.DataFrame, history: pd.DataF
 def final_positions(fx: pd.DataFrame, setup: SeasonSetup) -> np.ndarray:
     """Posición final real (0 = primero) de cada equipo de `setup` con todos los
     resultados de la temporada y los mismos desempates (empate total: orden
-    alfabético)."""
+    alfabético). No incluye spareggi: si la temporada real tuvo uno, se ve como
+    empate en puntos en la frontera (run_escenarios.py lo revisa)."""
     pl = fx[is_played(fx)]
     idx = {int(d): i for i, d in enumerate(setup.team_db)}
     h, a = pl["home_id"].map(idx).to_numpy(int), pl["away_id"].map(idx).to_numpy(int)
@@ -917,7 +1016,7 @@ class ScenarioService:
             teams = season_team_table(fx)
             adj = stored_adjustments(stored, set(teams["team_id"]))
             t1 = time.perf_counter()
-            setup = build_setup(league, season, fx, day.dc, cfg["tiebreakers"], adj)
+            setup = build_setup(league, season, fx, day.dc, cfg["tiebreakers"], adj, cfg.get("spareggi"))
             t_setup = time.perf_counter() - t1
             res = simulate(setup, self.n_simulations, self.seed)
             summary = summarize(setup, res, cfg["zones"])
@@ -940,7 +1039,12 @@ class ScenarioService:
             self._cache.put(key, b)
             return b
 
-    def _method(self, cfg: dict) -> dict:
+    def _method(self, cfg: dict, res: SimResult | None = None) -> dict:
+        spareggi = [{"key": sp["key"], "label": sp.get("label"), "positions": sp["positions"], "legs": sp["legs"],
+                     "note": sp.get("nota"),
+                     "played": res.playoffs.get(sp["key"], {}).get("played") if res else None,
+                     "better_ranked_won": res.playoffs.get(sp["key"], {}).get("better_won") if res else None}
+                    for sp in cfg.get("spareggi", [])]
         return {
             "type": "monte_carlo",
             "simulations": self.n_simulations,
@@ -954,14 +1058,28 @@ class ScenarioService:
                             "criteria_text": [CRITERIA_TEXT[c] for c in cfg["tiebreakers"]],
                             "text": cfg.get("tiebreakers_text"),
                             "approximation": cfg.get("tiebreakers_approximation"),
-                            "final": "Si siguen empatados después del último criterio, sorteo."},
+                            "final": "Si siguen empatados después del último criterio, sorteo.",
+                            "spareggi": spareggi,
+                            "spareggi_text": (
+                                "Partido de desempate simulado con Dixon-Coles cuando los dos lugares terminan con los "
+                                "mismos puntos. «played»: proporción de simulaciones en que se jugó; "
+                                "«better_ranked_won»: proporción de esas en que lo ganó el mejor clasificado según la "
+                                "classifica avulsa. Empate a los 90 minutos o en el global: penales, 50 % y 50 %."
+                                if spareggi else None)},
         }
 
     def _zones(self, cfg: dict) -> dict:
-        return {"verify": bool(cfg.get("verificar", True)),
-                "note": ("Lugares de la temporada actual; valores a verificar: pueden cambiar por las copas "
-                         "nacionales o los lugares extra de la UEFA. Se editan en config/zonas.json."),
-                "items": cfg["zones"]}
+        verified = cfg.get("verificado")
+        target = f" Deciden las plazas de las copas europeas de {cfg['plazas_para']}." if cfg.get("plazas_para") else ""
+        if verified:
+            note = (f"Lugares de la temporada actual, verificados el {verified}.{target} Todavía pueden cambiar por "
+                    "las copas nacionales o por los European Performance Spots de la UEFA (ver la nota de cada "
+                    "zona). Se editan en config/zonas.json.")
+        else:
+            note = ("Lugares de la temporada actual; valores a verificar: pueden cambiar por las copas "
+                    "nacionales o los lugares extra de la UEFA. Se editan en config/zonas.json.")
+        return {"verify": not verified and bool(cfg.get("verificar", True)), "verified_on": verified,
+                "for_competitions": cfg.get("plazas_para"), "note": note, "items": cfg["zones"]}
 
     def _pending(self, b: _Base) -> list[dict]:
         out = []
@@ -993,7 +1111,7 @@ class ScenarioService:
         b = self.base(league)
         out = {
             "league": self._head(int(league), p, cfg, b),
-            "method": self._method(cfg),
+            "method": self._method(cfg, b.result),
             "zones": self._zones(cfg),
             "table_check": b.table_check,
             "teams": b.summary["teams"],
@@ -1080,7 +1198,7 @@ class ScenarioService:
                            "request": round(time.perf_counter() - t0, 3)}
         return {
             "league": head,
-            "method": self._method(cfg),
+            "method": self._method(cfg, res),
             "scenario": {
                 "fixed_results": desc,
                 "all_simulations_respect_fixed_results": bool(respected),

@@ -14,9 +14,14 @@ usando SOLO lo que se sabía ese día:
 - La tabla del día del corte (los partidos de días anteriores).
 Se compara contra cómo terminó la temporada en realidad (tabla calculada con
 todos los resultados y los desempates de config/zonas.json).
+Serie A: el simulador juega los spareggi de config/zonas.json (título y
+descenso con empate en puntos). La tabla real no los incluye: playoff_check
+revisa si alguna temporada evaluada terminó con empate en puntos en esas
+fronteras (en ese caso, el resultado real lo habría decidido un spareggio).
 
 Eventos: título (1.º), puestos de Champions (los lugares de champions_league
-en config/zonas.json, los 4 primeros en las cinco ligas) y descenso directo
+más los de champions_league_qualifying en config/zonas.json: los 4 primeros en
+las cinco ligas; en Ligue 1 el 4.º entra por la ronda previa) y descenso directo
 (los últimos lugares de la zona relegation: 3 en Premier, La Liga y Serie A,
 2 en Bundesliga y Ligue 1).
 
@@ -91,7 +96,7 @@ def event_positions(zones: dict, n_teams: int) -> dict:
     """{evento: posiciones (0 = primero)} con la cantidad de lugares de la
     configuración; descenso = los últimos."""
     z = {x["key"]: x["positions"] for x in zones}
-    k_ucl = len(z["champions_league"])
+    k_ucl = len(z["champions_league"]) + len(z.get("champions_league_qualifying", []))
     k_rel = len(z["relegation"])
     return {"title": [0], "champions": list(range(k_ucl)), "relegation": list(range(n_teams - k_rel, n_teams))}
 
@@ -183,7 +188,7 @@ def run_points(eu: dict, zones_cfg: dict, n_sims: int) -> tuple[pd.DataFrame, li
                     bt = {"cut": cut, "setup": setup, "points": pts, "played": pl, "probs": None}
                 else:
                     bt = backtest_point(lid, season, fx, history, eu["dixon_coles"], cfg["tiebreakers"], r,
-                                        n_sims=n_sims, seed=SEED)
+                                        n_sims=n_sims, seed=SEED, spareggi=cfg.get("spareggi"))
                 setup = bt["setup"]
                 T = setup.n
                 n_matches = len(fx)
@@ -304,6 +309,41 @@ def sanction_check(points: list[dict], zones_cfg: dict) -> list[dict]:
     return out
 
 
+def playoff_check(points: list[dict], zones_cfg: dict) -> list[dict]:
+    """Por liga con spareggi y temporada evaluada: ¿la tabla real terminó con
+    empate en puntos en alguna frontera de spareggio? Además, en qué proporción
+    de simulaciones se jugó cada spareggio (promedio de los cortes)."""
+    out = []
+    for lid in LEAGUES:
+        sps = zones_cfg["leagues"][str(lid)].get("spareggi", [])
+        if not sps:
+            continue
+        for season in SEASONS:
+            pts_ = [p for p in points if p["league"] == lid and p["season"] == season]
+            if not pts_:
+                continue
+            pt = pts_[-1]
+            s = pt["bt"]["setup"]
+            _, fx_all = league_data(lid)
+            fx = fx_all[fx_all["season"] == season]
+            from analisis_model.scenarios import _accumulate, is_played
+            pl = fx[is_played(fx)]
+            idx = {int(d): i for i, d in enumerate(s.team_db)}
+            st, _ = _accumulate(s.n, pl["home_id"].map(idx).to_numpy(int), pl["away_id"].map(idx).to_numpy(int),
+                                pl["home_goals"].to_numpy(int)[None, :], pl["away_goals"].to_numpy(int)[None, :])
+            final_pts = st["points"][0]
+            at = np.argsort(pt["truth"])
+            for sp in sps:
+                u = int(sp["positions"][0]) - 1
+                a, b = at[u], at[u + 1]
+                played = {str(p["round"]): p["bt"].get("playoffs", {}).get(sp["key"], {}).get("played")
+                          for p in pts_}
+                out.append({"league": lid, "season": season, "spareggio": sp["key"],
+                            "teams": [s.names[a], s.names[b]], "points": [int(final_pts[a]), int(final_pts[b])],
+                            "real_tie": bool(final_pts[a] == final_pts[b]), "simulated_share_by_cut": played})
+    return out
+
+
 # ------------------------------------------------------------------ reporte
 def pct(x, d=1):
     return "—" if x is None else f"{100 * x:.{d}f} %"
@@ -382,7 +422,8 @@ def summary_for_ui(res: dict, meta: dict) -> dict:
     }
 
 
-def write_md(res: dict, meta: dict, ui: dict, cut_rows: list[dict], sanctions: list[dict], df: pd.DataFrame) -> str:
+def write_md(res: dict, meta: dict, ui: dict, cut_rows: list[dict], sanctions: list[dict], df: pd.DataFrame,
+             playoffs: list[dict] = ()) -> str:
     L = []
     w = L.append
     ev = res["events"]
@@ -560,8 +601,15 @@ def write_md(res: dict, meta: dict, ui: dict, cut_rows: list[dict], sanctions: l
     w("- **Ligue 1 2025/26**: un partido de la jornada 34 (Nantes–Toulouse) tiene estado AWD (resultado "
       "administrativo) y la base lo guarda 0-0; se usa ese marcador en la tabla final real. En el backtest siempre "
       "está entre los partidos por simular.")
-    w("- **Desempates**: los de `config/zonas.json` (valores a verificar). Los partidos de desempate que pide el "
-      "reglamento en algunos casos (título o descenso) no se simulan.")
+    w("- **Desempates**: los de `config/zonas.json`. En la Serie A se simula el partido de desempate (spareggio) "
+      "por el título y por el descenso cuando hay empate en puntos; en las demás ligas, los partidos de desempate "
+      "que pide el reglamento en algunos casos no se simulan (después del último criterio, sorteo).")
+    for c in playoffs:
+        sim = ", ".join(f"J{r}: {pct(v)}" for r, v in c["simulated_share_by_cut"].items() if v is not None)
+        w(f"  - {LEAGUES[c['league']]['name']} {SEASON_LABEL[c['season']]}, spareggio «{c['spareggio']}»: en la "
+          f"realidad {c['teams'][0]} ({c['points'][0]}) y {c['teams'][1]} ({c['points'][1]}) — "
+          + ("**empate en puntos: el resultado real lo decidió un spareggio que la tabla calculada no ve**"
+             if c["real_tie"] else "sin empate") + f"; se jugó en las simulaciones: {sim}.")
     w("- **Muestra**: 5 ligas × 3 temporadas = 15 tablas por corte. Cada corte tiene 15 campeones reales; las "
       "diferencias entre modelos por liga y corte se basan en muy pocos eventos.")
     w("- **Ruido de simulación**: con 10,000 simulaciones, una probabilidad tiene un error de ±1 punto porcentual "
@@ -594,6 +642,7 @@ def main() -> int:
     df = build_rows(points, scale, args.sims)
     res = evaluate(df)
     sanctions = sanction_check(points, zones_cfg)
+    playoffs = playoff_check(points, zones_cfg)
     cut_rows = [{k: p[k] for k in ("league", "season", "round", "cut", "played_at_cut", "pending", "history_matches",
                                    "history_last_date", "history_before_cut")} for p in points]
     meta = {
@@ -605,12 +654,12 @@ def main() -> int:
     out = {
         "generated": meta["generated"], "seasons": list(SEASONS), "cuts": list(CUTS), "simulations": args.sims,
         "seed": SEED, "reference_scale": scale, "reference_scale_grid": grid, "summary": ui,
-        "results": res, "sanction_check": sanctions,
+        "results": res, "sanction_check": sanctions, "playoff_check": playoffs,
         "cut_points": [{**c, "cut": f"{c['cut']:%Y-%m-%d}", "history_last_date": f"{c['history_last_date']:%Y-%m-%d}"}
                        for c in cut_rows],
     }
     VALIDATION_FILE.write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    OUT_MD.write_text(write_md(res, meta, ui, cut_rows, sanctions, df), encoding="utf-8")
+    OUT_MD.write_text(write_md(res, meta, ui, cut_rows, sanctions, df, playoffs), encoding="utf-8")
     print(f"Escrito {VALIDATION_FILE.name} y {OUT_MD.name} en {time.perf_counter() - t0:.0f} s", flush=True)
     print(("SÍ" if ui["beats_reference"] else "NO") + " le gana a la referencia en los tres eventos.")
     for k, m in res["events"].items():

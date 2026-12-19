@@ -16,6 +16,8 @@ from analisis_model.db import get_engine
 from analisis_model.europe import LEAGUES, REGULAR_ROUND, load_league
 from analisis_model.models import DixonColesModel, EloModel
 from analisis_model.scenarios import (
+    Playoff,
+    apply_playoffs,
     as_of_cut,
     backtest_point,
     build_setup,
@@ -25,6 +27,7 @@ from analisis_model.scenarios import (
     dc_neutral,
     elo_neutral,
     load_zones,
+    playoff_probabilities,
     position_probabilities,
     rank_positions,
     simulate,
@@ -264,12 +267,131 @@ def test_zonas_validas():
     z = load_zones()
     for lid in LEAGUES:
         cfg = z["leagues"][str(lid)]
-        assert cfg["enabled"] and cfg["verificar"]
-        keys = {x["key"] for x in cfg["zones"]}
-        assert {"champion", "champions_league", "europa_league", "conference_league", "relegation"} <= keys
+        assert cfg["enabled"] and cfg["verificado"] == "2026-12-18" and "verificar" not in cfg
+        assert cfg["plazas_para"] == "2027/28"
+        zones = {x["key"]: x for x in cfg["zones"]}
+        assert {"champion", "champions_league", "europa_league", "conference_league", "relegation"} <= set(zones)
+        assert "European Performance Spots" in zones["champions_league"]["nota"]
+        ucl = zones["champions_league"]["positions"] + zones.get("champions_league_qualifying", {}).get("positions", [])
+        assert ucl == [1, 2, 3, 4]
+        assert zones["europa_league"]["positions"] == [5] and zones["conference_league"]["positions"] == [6]
+        n = cfg["teams"]
+        if n == 20:
+            assert zones["relegation"]["positions"] == [18, 19, 20] and "relegation_playoff" not in zones
+        else:
+            assert n == 18 and zones["relegation_playoff"]["positions"] == [16]
+            assert zones["relegation"]["positions"] == [17, 18]
+    l1 = {x["key"]: x for x in z["leagues"]["61"]["zones"]}
+    assert l1["champions_league"]["positions"] == [1, 2, 3]
+    assert l1["champions_league_qualifying"] == {**l1["champions_league_qualifying"], "positions": [4],
+                                                 "label": "Champions (previa)"}
+    sa = z["leagues"]["135"]["spareggi"]
+    assert [(x["key"], x["positions"], x["legs"]) for x in sa] == [("title", [1, 2], 1), ("relegation", [17, 18], 2)]
+    assert all("spareggi" not in z["leagues"][str(l)] for l in LEAGUES if l != 135)
     mx = z["leagues"]["262"]
     assert mx["enabled"] is False and "Clausura 2027" in mx["disabled_message"]
     assert {x["key"] for x in mx["zones"]} == {"champion", "liguilla", "play_in"}
+
+
+def test_zonas_rechaza_spareggio_invalido(tmp_path):
+    cfg = json.loads(load_zones.__defaults__[0].read_text(encoding="utf-8"))
+    cfg["leagues"]["135"]["spareggi"][1]["positions"] = [17, 19]
+    bad = tmp_path / "zonas.json"
+    bad.write_text(json.dumps(cfg), encoding="utf-8")
+    with pytest.raises(ValueError, match="spareggio"):
+        load_zones(bad)
+
+
+# ------------------------------------------------------------ spareggio (Serie A)
+def test_probabilidades_del_spareggio(synth):
+    _, dc, setup = synth
+    one = playoff_probabilities(dc, setup.team_db, 1)
+    two = playoff_probabilities(dc, setup.team_db, 2)
+    i, j = 0, 3
+    m = dc.score_matrix(int(setup.team_db[i]), int(setup.team_db[j]))
+    assert one[i, j] == pytest.approx(np.tril(m, -1).sum() + 0.5 * np.trace(m))  # i de local; empate: penales 50 %
+    # ida y vuelta, a mano: ida en casa de j, vuelta en casa de i
+    m1 = dc.score_matrix(int(setup.team_db[j]), int(setup.team_db[i]))
+    g = m.shape[0]
+    win = tie = 0.0
+    for a in range(g):
+        for b in range(g):
+            for c in range(g):
+                for d in range(g):
+                    agg = (b + c) - (a + d)  # goles de i en la ida (b) y en la vuelta (c) menos los de j
+                    p = m1[a, b] * m[c, d]
+                    win += p * (agg > 0)
+                    tie += p * (agg == 0)
+    assert two[i, j] == pytest.approx(win + 0.5 * tie)
+    assert np.all((one > 0) & (one < 1)) and np.all((two > 0) & (two < 1))
+    # partido único: la ventaja de local favorece al mejor clasificado (le va mejor que con los papeles cambiados)
+    assert one[i, j] + one[j, i] > 1
+    # ida y vuelta: cada uno es local una vez y no hay tiempo extra, así que ser local en la vuelta no cambia nada
+    off = ~np.eye(setup.n, dtype=bool)
+    assert np.allclose((two + two.T)[off], 1)
+
+
+def test_spareggio_solo_con_empate_en_puntos():
+    T = 4
+    pos = np.array([[0, 1, 2, 3], [0, 1, 2, 3], [1, 0, 2, 3]])
+    points = np.array([[50, 50, 40, 30], [51, 50, 40, 30], [50, 50, 40, 30]])
+    p = np.full((T, T), 0.6)
+    sp = [Playoff("title", "Título", 0, 1, p)]
+    u = np.array([[0.7], [0.99], [0.1]])
+    out, info = apply_playoffs(pos, points, sp, u)
+    assert list(out[0]) == [1, 0, 2, 3]  # empatados y u ≥ 0.6: gana el de abajo
+    assert list(out[1]) == [0, 1, 2, 3]  # sin empate en puntos: no hay spareggio
+    assert list(out[2]) == [1, 0, 2, 3]  # empatados y u < 0.6: gana el mejor clasificado (el equipo 1)
+    assert info["title"]["played"] == pytest.approx(2 / 3) and info["title"]["better_won"] == pytest.approx(0.5)
+
+
+def test_spareggio_tres_empatados_juegan_los_de_la_frontera():
+    # descenso entre el 2.º y el 3.º de 4 (0 = primero): tres empatados en 30 puntos; la classifica avulsa ya
+    # los ordenó 0, 1, 2 → juegan los equipos en los lugares 1 y 2; el del lugar 0 se salva sin jugar
+    st = _stats([30, 30, 30, 20], [0, 0, 0, 0], [5, 5, 5, 5])
+    h2h = _h2h(4, [(0, 1, 2, 0), (1, 2, 1, 0), (2, 0, 1, 1)])
+    crit = ["points", "h2h_points", "h2h_goal_difference", "goal_difference", "goals_for"]
+    pos = rank_positions(st, h2h, crit, np.zeros((1, 4)))
+    assert list(pos[0]) == [0, 1, 2, 3]
+    sp = [Playoff("relegation", "Descenso", 1, 2, np.full((4, 4), 0.5))]
+    out, info = apply_playoffs(pos, st["points"], sp, np.array([[0.9]]))
+    assert list(out[0]) == [0, 2, 1, 3] and info["relegation"]["played"] == 1
+
+
+def test_simulacion_con_spareggi(synth):
+    fx, dc, base_setup = synth
+    sp = [{"key": "title", "positions": [1, 2], "legs": 1}, {"key": "relegation", "positions": [5, 6], "legs": 2}]
+    setup = build_setup(1, 2026, fx, dc, PL_CRITERIA, spareggi=sp)
+    assert [(x.upper, x.legs) for x in setup.playoffs] == [(0, 1), (4, 2)]
+    base = simulate(base_setup, N, seed=3)
+    res = simulate(setup, N, seed=3)
+    assert not base.playoffs and set(res.playoffs) == {"title", "relegation"}
+    probs = position_probabilities(res, setup.n)
+    assert np.allclose(probs.sum(axis=1), 1) and np.allclose(probs.sum(axis=0), 1)
+    assert np.array_equal(res.points, base.points)  # los mismos partidos simulados
+    diff = res.positions != base.positions
+    rows = diff.any(axis=1)
+    assert rows.any()  # en algunas simulaciones el spareggio cambia al ganador
+    # solo cambian lugares de las fronteras, y solo entre equipos empatados en puntos
+    assert set(np.unique(base.positions[diff])) <= {0, 1, 4, 5}
+    for s in np.flatnonzero(rows)[:200]:
+        moved = np.flatnonzero(diff[s])
+        assert len(moved) in (2, 4) and len(set(res.points[s, moved])) <= 2
+        for k in moved:  # cada equipo que se movió cambió de lugar con su vecino, con los mismos puntos
+            partner = moved[np.abs(base.positions[s, moved] - base.positions[s, k]) == 1]
+            assert any(res.points[s, k] == res.points[s, q] for q in partner)
+    played = (base.points[np.arange(N), np.argsort(base.positions, 1)[:, 0]]
+              == base.points[np.arange(N), np.argsort(base.positions, 1)[:, 1]]).mean()
+    assert res.playoffs["title"]["played"] == pytest.approx(played)
+    # reproducible
+    again = simulate(setup, N, seed=3)
+    assert np.array_equal(again.positions, res.positions)
+
+
+def test_sin_modelo_no_hay_spareggio(synth):
+    fx, _, _ = synth
+    setup = build_setup(1, 2026, fx, None, PL_CRITERIA, spareggi=[{"key": "title", "positions": [1, 2], "legs": 1}])
+    assert setup.playoffs == []
 
 
 # =================================================================== MySQL
@@ -417,3 +539,23 @@ def test_reproducible_en_el_servicio(client):
     s._cache = type(s._cache)(8)  # sin caché: se vuelve a simular
     b = s.simulation(78)["teams"]
     assert a == b
+
+
+@needs_db
+def test_simulacion_serie_a_con_spareggi(client):
+    body = client.get("/simulation", params={"league": 135}).json()
+    assert body["checks"]["ok"]
+    z = body["zones"]
+    assert z["verify"] is False and z["verified_on"] == "2026-12-18" and z["for_competitions"] == "2027/28"
+    sp = body["method"]["tiebreakers"]["spareggi"]
+    assert [(x["key"], x["legs"]) for x in sp] == [("title", 1), ("relegation", 2)]
+    for x in sp:
+        assert 0 <= x["played"] <= 1
+        assert x["better_ranked_won"] is None or 0 <= x["better_ranked_won"] <= 1
+    pl = client.get("/simulation", params={"league": 39}).json()
+    assert pl["method"]["tiebreakers"]["spareggi"] == [] and pl["zones"]["verified_on"] == "2026-12-18"
+    l1 = client.get("/simulation", params={"league": 61}).json()
+    keys = {x["key"]: x["positions"] for x in l1["zones"]["items"]}
+    assert keys["champions_league"] == [1, 2, 3] and keys["champions_league_qualifying"] == [4]
+    t = l1["teams"][0]
+    assert "champions_league_qualifying" in t["zones"]
