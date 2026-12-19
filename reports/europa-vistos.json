@@ -1,0 +1,1095 @@
+{
+ "created_at": "2026-12-18 18:51:06",
+ "season": "2026/27",
+ "until": "2026-12-12",
+ "n": 53,
+ "from": "2026-09-08",
+ "to": "2026-12-10",
+ "rule": "Partidos de 2026/27 que ya vio el piloto exploratorio de diciembre de 2026. No pueden usarse en ninguna evaluación futura. Si la prueba final 2025/26 no concluye, en mayo de 2027 se evaluarán solo los partidos de 2026/27 que NO estén en esta lista, con el mismo enfoque y los mismos parámetros de europa-seleccion.json, sin volver a elegir.",
+ "fixture_ids": [
+  10613,
+  10614,
+  10615,
+  10617,
+  10619,
+  10624,
+  10625,
+  10627,
+  10628,
+  10646,
+  10648,
+  10650,
+  10654,
+  10671,
+  10675,
+  10677,
+  10682,
+  10685,
+  10687,
+  10689,
+  10692,
+  10695,
+  10699,
+  10703,
+  10712,
+  10714,
+  10741,
+  10744,
+  10745,
+  10759,
+  10764,
+  10770,
+  10777,
+  10778,
+  10779,
+  10783,
+  10788,
+  10795,
+  10796,
+  10798,
+  10804,
+  10815,
+  10818,
+  10820,
+  10824,
+  10846,
+  10879,
+  10887,
+  10896,
+  10910,
+  10919,
+  10929,
+  10955
+ ],
+ "id_note": "fixture_ids = fixtures.id de MySQL (no el id de API-Football, que va en cada partido)",
+ "matches": [
+  {
+   "fixture_id": 10741,
+   "api_fixture_id": 1635652,
+   "date": "2026-09-08",
+   "home": "Borussia Dortmund",
+   "away": "Villarreal"
+  },
+  {
+   "fixture_id": 10779,
+   "api_fixture_id": 1635683,
+   "date": "2026-09-08",
+   "home": "Lille",
+   "away": "Real Betis"
+  },
+  {
+   "fixture_id": 10796,
+   "api_fixture_id": 1635714,
+   "date": "2026-09-08",
+   "home": "Real Madrid",
+   "away": "Inter"
+  },
+  {
+   "fixture_id": 10619,
+   "api_fixture_id": 1635698,
+   "date": "2026-09-09",
+   "home": "Napoli",
+   "away": "Arsenal"
+  },
+  {
+   "fixture_id": 10712,
+   "api_fixture_id": 1635686,
+   "date": "2026-09-09",
+   "home": "Liverpool",
+   "away": "Atletico Madrid"
+  },
+  {
+   "fixture_id": 10815,
+   "api_fixture_id": 1635648,
+   "date": "2026-09-10",
+   "home": "Como",
+   "away": "RB Leipzig"
+  },
+  {
+   "fixture_id": 10677,
+   "api_fixture_id": 1636321,
+   "date": "2026-09-17",
+   "home": "Real Sociedad",
+   "away": "Bournemouth"
+  },
+  {
+   "fixture_id": 10615,
+   "api_fixture_id": 1635612,
+   "date": "2026-10-13",
+   "home": "Arsenal",
+   "away": "Lille"
+  },
+  {
+   "fixture_id": 10624,
+   "api_fixture_id": 1635623,
+   "date": "2026-10-13",
+   "home": "Atletico Madrid",
+   "away": "Manchester United"
+  },
+  {
+   "fixture_id": 10745,
+   "api_fixture_id": 1635748,
+   "date": "2026-10-13",
+   "home": "Villarreal",
+   "away": "Napoli"
+  },
+  {
+   "fixture_id": 10685,
+   "api_fixture_id": 1635690,
+   "date": "2026-10-14",
+   "home": "Manchester City",
+   "away": "Paris Saint Germain"
+  },
+  {
+   "fixture_id": 10795,
+   "api_fixture_id": 1635614,
+   "date": "2026-10-14",
+   "home": "AS Roma",
+   "away": "Real Madrid"
+  },
+  {
+   "fixture_id": 10650,
+   "api_fixture_id": 1636293,
+   "date": "2026-10-15",
+   "home": "Lyon",
+   "away": "Crystal Palace"
+  },
+  {
+   "fixture_id": 10783,
+   "api_fixture_id": 1636243,
+   "date": "2026-10-15",
+   "home": "Celta Vigo",
+   "away": "Juventus"
+  },
+  {
+   "fixture_id": 10714,
+   "api_fixture_id": 1635688,
+   "date": "2026-10-20",
+   "home": "Liverpool",
+   "away": "Villarreal"
+  },
+  {
+   "fixture_id": 10764,
+   "api_fixture_id": 1635738,
+   "date": "2026-10-20",
+   "home": "VfB Stuttgart",
+   "away": "Atletico Madrid"
+  },
+  {
+   "fixture_id": 10804,
+   "api_fixture_id": 1635702,
+   "date": "2026-10-20",
+   "home": "Paris Saint Germain",
+   "away": "Barcelona"
+  },
+  {
+   "fixture_id": 10625,
+   "api_fixture_id": 1635647,
+   "date": "2026-10-21",
+   "home": "Como",
+   "away": "Manchester United"
+  },
+  {
+   "fixture_id": 10617,
+   "api_fixture_id": 1635630,
+   "date": "2026-10-21",
+   "home": "Bayern München",
+   "away": "Arsenal"
+  },
+  {
+   "fixture_id": 10798,
+   "api_fixture_id": 1635716,
+   "date": "2026-10-21",
+   "home": "Real Madrid",
+   "away": "RB Leipzig"
+  },
+  {
+   "fixture_id": 10846,
+   "api_fixture_id": 1636276,
+   "date": "2026-10-22",
+   "home": "Juventus",
+   "away": "Rennes"
+  },
+  {
+   "fixture_id": 10671,
+   "api_fixture_id": 1636235,
+   "date": "2026-10-22",
+   "home": "Bournemouth",
+   "away": "AC Milan"
+  },
+  {
+   "fixture_id": 10919,
+   "api_fixture_id": 1636267,
+   "date": "2026-10-22",
+   "home": "1899 Hoffenheim",
+   "away": "Lyon"
+  },
+  {
+   "fixture_id": 10955,
+   "api_fixture_id": 1636454,
+   "date": "2026-10-22",
+   "home": "Monaco",
+   "away": "SC Freiburg"
+  },
+  {
+   "fixture_id": 10627,
+   "api_fixture_id": 1635695,
+   "date": "2026-11-03",
+   "home": "Manchester United",
+   "away": "AS Roma"
+  },
+  {
+   "fixture_id": 10703,
+   "api_fixture_id": 1635627,
+   "date": "2026-11-03",
+   "home": "Barcelona",
+   "away": "Aston Villa"
+  },
+  {
+   "fixture_id": 10744,
+   "api_fixture_id": 1635746,
+   "date": "2026-11-03",
+   "home": "Villarreal",
+   "away": "Paris Saint Germain"
+  },
+  {
+   "fixture_id": 10759,
+   "api_fixture_id": 1635622,
+   "date": "2026-11-03",
+   "home": "Atletico Madrid",
+   "away": "Bayern München"
+  },
+  {
+   "fixture_id": 10689,
+   "api_fixture_id": 1635710,
+   "date": "2026-11-04",
+   "home": "RB Leipzig",
+   "away": "Manchester City"
+  },
+  {
+   "fixture_id": 10778,
+   "api_fixture_id": 1635651,
+   "date": "2026-11-04",
+   "home": "Borussia Dortmund",
+   "away": "Real Betis"
+  },
+  {
+   "fixture_id": 10818,
+   "api_fixture_id": 1635681,
+   "date": "2026-11-04",
+   "home": "Lens",
+   "away": "Como"
+  },
+  {
+   "fixture_id": 10648,
+   "api_fixture_id": 1636254,
+   "date": "2026-11-05",
+   "home": "Crystal Palace",
+   "away": "1899 Hoffenheim"
+  },
+  {
+   "fixture_id": 10770,
+   "api_fixture_id": 1636319,
+   "date": "2026-11-05",
+   "home": "Real Sociedad",
+   "away": "Lyon"
+  },
+  {
+   "fixture_id": 10695,
+   "api_fixture_id": 1636416,
+   "date": "2026-11-05",
+   "home": "Getafe",
+   "away": "Brighton"
+  },
+  {
+   "fixture_id": 10929,
+   "api_fixture_id": 1636223,
+   "date": "2026-11-05",
+   "home": "Bayer Leverkusen",
+   "away": "Marseille"
+  },
+  {
+   "fixture_id": 10614,
+   "api_fixture_id": 1635611,
+   "date": "2026-11-24",
+   "home": "Arsenal",
+   "away": "Borussia Dortmund"
+  },
+  {
+   "fixture_id": 10687,
+   "api_fixture_id": 1635692,
+   "date": "2026-11-24",
+   "home": "Manchester City",
+   "away": "Napoli"
+  },
+  {
+   "fixture_id": 10910,
+   "api_fixture_id": 1635713,
+   "date": "2026-11-24",
+   "home": "RB Leipzig",
+   "away": "Lens"
+  },
+  {
+   "fixture_id": 10824,
+   "api_fixture_id": 1635673,
+   "date": "2026-11-25",
+   "home": "Inter",
+   "away": "VfB Stuttgart"
+  },
+  {
+   "fixture_id": 10879,
+   "api_fixture_id": 1635703,
+   "date": "2026-11-25",
+   "home": "Paris Saint Germain",
+   "away": "AS Roma"
+  },
+  {
+   "fixture_id": 10887,
+   "api_fixture_id": 1635682,
+   "date": "2026-11-25",
+   "home": "Lille",
+   "away": "Bayern München"
+  },
+  {
+   "fixture_id": 10675,
+   "api_fixture_id": 1636244,
+   "date": "2026-11-26",
+   "home": "Celta Vigo",
+   "away": "Bournemouth"
+  },
+  {
+   "fixture_id": 10646,
+   "api_fixture_id": 1636252,
+   "date": "2026-11-26",
+   "home": "Crystal Palace",
+   "away": "Real Sociedad"
+  },
+  {
+   "fixture_id": 10628,
+   "api_fixture_id": 1635696,
+   "date": "2026-12-08",
+   "home": "Manchester United",
+   "away": "RB Leipzig"
+  },
+  {
+   "fixture_id": 10682,
+   "api_fixture_id": 1635626,
+   "date": "2026-12-08",
+   "home": "Barcelona",
+   "away": "Manchester City"
+  },
+  {
+   "fixture_id": 10699,
+   "api_fixture_id": 1635618,
+   "date": "2026-12-08",
+   "home": "Aston Villa",
+   "away": "Paris Saint Germain"
+  },
+  {
+   "fixture_id": 10777,
+   "api_fixture_id": 1635637,
+   "date": "2026-12-09",
+   "home": "Real Betis",
+   "away": "Como"
+  },
+  {
+   "fixture_id": 10613,
+   "api_fixture_id": 1635610,
+   "date": "2026-12-09",
+   "home": "Arsenal",
+   "away": "Real Madrid"
+  },
+  {
+   "fixture_id": 10820,
+   "api_fixture_id": 1635650,
+   "date": "2026-12-09",
+   "home": "Borussia Dortmund",
+   "away": "Inter"
+  },
+  {
+   "fixture_id": 10896,
+   "api_fixture_id": 1635740,
+   "date": "2026-12-09",
+   "home": "VfB Stuttgart",
+   "away": "Lille"
+  },
+  {
+   "fixture_id": 10788,
+   "api_fixture_id": 1636297,
+   "date": "2026-12-10",
+   "home": "Marseille",
+   "away": "Celta Vigo"
+  },
+  {
+   "fixture_id": 10654,
+   "api_fixture_id": 1636209,
+   "date": "2026-12-10",
+   "home": "AC Milan",
+   "away": "Sunderland"
+  },
+  {
+   "fixture_id": 10692,
+   "api_fixture_id": 1636394,
+   "date": "2026-12-10",
+   "home": "Brighton",
+   "away": "Monaco"
+  }
+ ],
+ "pilot": {
+  "n": 53,
+  "n_cross": 53,
+  "from": "2026-09-08",
+  "to": "2026-12-10",
+  "models": {
+   "ajuste": {
+    "n": 53,
+    "log_loss": 0.9739199911610841,
+    "brier": 0.5767233462738641,
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "10%–20%",
+      "n": 25,
+      "p_mean": 0.17043789155358077,
+      "freq": 0.04,
+      "gap": -0.13043789155358076,
+      "z": -1.7344678114838707
+     },
+     {
+      "bin": "20%–30%",
+      "n": 64,
+      "p_mean": 0.24196611914495297,
+      "freq": 0.28125,
+      "gap": 0.039283880855047026,
+      "z": 0.7338085778324122
+     },
+     {
+      "bin": "30%–40%",
+      "n": 21,
+      "p_mean": 0.34720736890406567,
+      "freq": 0.19047619047619047,
+      "gap": -0.1567311784278752,
+      "z": -1.508630757654508
+     },
+     {
+      "bin": "40%–50%",
+      "n": 21,
+      "p_mean": 0.4527467003349767,
+      "freq": 0.5714285714285714,
+      "gap": 0.11868187109359468,
+      "z": 1.0926276603352938
+     },
+     {
+      "bin": "50%–60%",
+      "n": 15,
+      "p_mean": 0.5384982964476491,
+      "freq": 0.6,
+      "gap": 0.06150170355235085,
+      "z": 0.47780859088923316
+     },
+     {
+      "bin": "60%–70%",
+      "n": 11,
+      "p_mean": 0.6280910829309917,
+      "freq": 0.6363636363636364,
+      "gap": 0.008272553432644658,
+      "z": 0.05676835556579831
+     },
+     {
+      "bin": "70%–80%",
+      "n": 2,
+      "p_mean": 0.7338546364539774,
+      "freq": 1.0,
+      "gap": 0.2661453635460226,
+      "z": 0.8516662338387597
+     },
+     {
+      "bin": "80%–90%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "90%–100%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     }
+    ],
+    "calibration_ok": true,
+    "params": {
+     "mode": "unica",
+     "xi": 0.001,
+     "ridge": 20.0
+    },
+    "vs_naive": {
+     "log_loss": {
+      "mean": -0.01266711321485281,
+      "low": -0.06974625443444862,
+      "high": 0.042886277571472294,
+      "p_better": 0.6646,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.010895691512730087,
+      "low": -0.052988806434651724,
+      "high": 0.029908087055103585,
+      "p_better": 0.6924,
+      "n": 53
+     }
+    },
+    "vs_naive_cross": {
+     "log_loss": {
+      "mean": -0.01266711321485281,
+      "low": -0.06974625443444862,
+      "high": 0.042886277571472294,
+      "p_better": 0.6646,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.010895691512730087,
+      "low": -0.052988806434651724,
+      "high": 0.029908087055103585,
+      "p_better": 0.6924,
+      "n": 53
+     }
+    },
+    "vs_freq": {
+     "log_loss": {
+      "mean": -0.09893294639138087,
+      "low": -0.1692106788932597,
+      "high": -0.026186384790781416,
+      "p_better": 0.9967,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.0693382998601273,
+      "low": -0.11974333152084117,
+      "high": -0.01773290311155986,
+      "p_better": 0.9964,
+      "n": 53
+     }
+    }
+   },
+   "conjunto": {
+    "n": 53,
+    "log_loss": 0.9749498572281455,
+    "brier": 0.5784767905343334,
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 1,
+      "p_mean": 0.09699204073987538,
+      "freq": 0.0,
+      "gap": -0.09699204073987538,
+      "z": -0.3277345741481435
+     },
+     {
+      "bin": "10%–20%",
+      "n": 22,
+      "p_mean": 0.1708852830763644,
+      "freq": 0.09090909090909091,
+      "gap": -0.0799761921672735,
+      "z": -0.9965805799217218
+     },
+     {
+      "bin": "20%–30%",
+      "n": 68,
+      "p_mean": 0.23865150751335976,
+      "freq": 0.23529411764705882,
+      "gap": -0.003357389866300936,
+      "z": -0.06495048441754285
+     },
+     {
+      "bin": "30%–40%",
+      "n": 19,
+      "p_mean": 0.349118699354245,
+      "freq": 0.3684210526315789,
+      "gap": 0.019302353277333928,
+      "z": 0.17650199052787455
+     },
+     {
+      "bin": "40%–50%",
+      "n": 18,
+      "p_mean": 0.4516584263597647,
+      "freq": 0.5555555555555556,
+      "gap": 0.10389712919579086,
+      "z": 0.8857459079845484
+     },
+     {
+      "bin": "50%–60%",
+      "n": 21,
+      "p_mean": 0.5505370630303914,
+      "freq": 0.5238095238095238,
+      "gap": -0.02672753922086757,
+      "z": -0.24622287578043
+     },
+     {
+      "bin": "60%–70%",
+      "n": 9,
+      "p_mean": 0.648716099724902,
+      "freq": 0.6666666666666666,
+      "gap": 0.017950566941764667,
+      "z": 0.11280879577951322
+     },
+     {
+      "bin": "70%–80%",
+      "n": 1,
+      "p_mean": 0.7523990373028921,
+      "freq": 1.0,
+      "gap": 0.24760096269710785,
+      "z": 0.5736566717222047
+     },
+     {
+      "bin": "80%–90%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "90%–100%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     }
+    ],
+    "calibration_ok": true,
+    "params": {
+     "xi": 0.003,
+     "ridge": 5.0,
+     "league_ridge": 20.0,
+     "euro_weight": 1.0
+    },
+    "vs_naive": {
+     "log_loss": {
+      "mean": -0.011637247147791544,
+      "low": -0.071417379301912,
+      "high": 0.04479260946798693,
+      "p_better": 0.647,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.009142247252260656,
+      "low": -0.05380842365702285,
+      "high": 0.03334695515677419,
+      "p_better": 0.6571,
+      "n": 53
+     }
+    },
+    "vs_naive_cross": {
+     "log_loss": {
+      "mean": -0.011637247147791544,
+      "low": -0.071417379301912,
+      "high": 0.04479260946798693,
+      "p_better": 0.647,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.009142247252260656,
+      "low": -0.05380842365702285,
+      "high": 0.03334695515677419,
+      "p_better": 0.6571,
+      "n": 53
+     }
+    },
+    "vs_freq": {
+     "log_loss": {
+      "mean": -0.0979030803243196,
+      "low": -0.17099730477317288,
+      "high": -0.02365413763148415,
+      "p_better": 0.9948,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.06758485559965786,
+      "low": -0.12130611692438463,
+      "high": -0.012794101450862506,
+      "p_better": 0.9921,
+      "n": 53
+     }
+    }
+   },
+   "elo": {
+    "n": 53,
+    "log_loss": 0.9639947721834009,
+    "brier": 0.5740286998987555,
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 1,
+      "p_mean": 0.06846884664005717,
+      "freq": 0.0,
+      "gap": -0.06846884664005717,
+      "z": -0.27111142160510365
+     },
+     {
+      "bin": "10%–20%",
+      "n": 24,
+      "p_mean": 0.15767149039104392,
+      "freq": 0.25,
+      "gap": 0.09232850960895608,
+      "z": 1.2411495366787932
+     },
+     {
+      "bin": "20%–30%",
+      "n": 72,
+      "p_mean": 0.25540070351730537,
+      "freq": 0.19444444444444445,
+      "gap": -0.060956259072860924,
+      "z": -1.1860751285106328
+     },
+     {
+      "bin": "30%–40%",
+      "n": 18,
+      "p_mean": 0.35577168754021704,
+      "freq": 0.3333333333333333,
+      "gap": -0.022438354206883726,
+      "z": -0.19884819652771157
+     },
+     {
+      "bin": "40%–50%",
+      "n": 16,
+      "p_mean": 0.46347152890712684,
+      "freq": 0.5625,
+      "gap": 0.09902847109287316,
+      "z": 0.7943504549091885
+     },
+     {
+      "bin": "50%–60%",
+      "n": 13,
+      "p_mean": 0.540630962653464,
+      "freq": 0.6153846153846154,
+      "gap": 0.07475365273115142,
+      "z": 0.5408449486458403
+     },
+     {
+      "bin": "60%–70%",
+      "n": 12,
+      "p_mean": 0.6395407098430067,
+      "freq": 0.6666666666666666,
+      "gap": 0.027125956823659925,
+      "z": 0.19571020880865128
+     },
+     {
+      "bin": "70%–80%",
+      "n": 2,
+      "p_mean": 0.7158700685307577,
+      "freq": 0.5,
+      "gap": -0.21587006853075774,
+      "z": -0.676911405537179
+     },
+     {
+      "bin": "80%–90%",
+      "n": 1,
+      "p_mean": 0.8046987228183333,
+      "freq": 1.0,
+      "gap": 0.19530127718166668,
+      "z": 0.4926470490055228
+     },
+     {
+      "bin": "90%–100%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     }
+    ],
+    "calibration_ok": true,
+    "params": {
+     "k_euro": 20.0,
+     "k_league": 10.0
+    },
+    "vs_naive": {
+     "log_loss": {
+      "mean": -0.02259233219253607,
+      "low": -0.09339596597373563,
+      "high": 0.04596356901599603,
+      "p_better": 0.7325,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.013590337887838672,
+      "low": -0.06438390433886201,
+      "high": 0.035169092398990486,
+      "p_better": 0.6987,
+      "n": 53
+     }
+    },
+    "vs_naive_cross": {
+     "log_loss": {
+      "mean": -0.02259233219253607,
+      "low": -0.09339596597373563,
+      "high": 0.04596356901599603,
+      "p_better": 0.7325,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.013590337887838672,
+      "low": -0.06438390433886201,
+      "high": 0.035169092398990486,
+      "p_better": 0.6987,
+      "n": 53
+     }
+    },
+    "vs_freq": {
+     "log_loss": {
+      "mean": -0.10885816536906413,
+      "low": -0.2023646434610189,
+      "high": -0.01272405047948599,
+      "p_better": 0.9858,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.07203294623523587,
+      "low": -0.13746656705769866,
+      "high": -0.006183029936316062,
+      "p_better": 0.9828,
+      "n": 53
+     }
+    }
+   },
+   "naive": {
+    "n": 53,
+    "log_loss": 0.986587104375937,
+    "brier": 0.5876190377865941,
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 2,
+      "p_mean": 0.08002064694975508,
+      "freq": 0.0,
+      "gap": -0.08002064694975508,
+      "z": -0.41708731970853824
+     },
+     {
+      "bin": "10%–20%",
+      "n": 17,
+      "p_mean": 0.17083056186912315,
+      "freq": 0.0,
+      "gap": -0.17083056186912315,
+      "z": -1.871481774963966
+     },
+     {
+      "bin": "20%–30%",
+      "n": 66,
+      "p_mean": 0.24071235883934103,
+      "freq": 0.30303030303030304,
+      "gap": 0.06231794419096201,
+      "z": 1.1842209117299913
+     },
+     {
+      "bin": "30%–40%",
+      "n": 26,
+      "p_mean": 0.35174292809885443,
+      "freq": 0.34615384615384615,
+      "gap": -0.00558908194500829,
+      "z": -0.059681651480830746
+     },
+     {
+      "bin": "40%–50%",
+      "n": 25,
+      "p_mean": 0.4427464622583149,
+      "freq": 0.36,
+      "gap": -0.08274646225831489,
+      "z": -0.8329433636681493
+     },
+     {
+      "bin": "50%–60%",
+      "n": 15,
+      "p_mean": 0.5568608184753416,
+      "freq": 0.4666666666666667,
+      "gap": -0.09019415180867496,
+      "z": -0.7032028172906727
+     },
+     {
+      "bin": "60%–70%",
+      "n": 7,
+      "p_mean": 0.663139257238598,
+      "freq": 1.0,
+      "gap": 0.336860742761402,
+      "z": 1.8856967462870788
+     },
+     {
+      "bin": "70%–80%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "80%–90%",
+      "n": 1,
+      "p_mean": 0.8399587061004898,
+      "freq": 1.0,
+      "gap": 0.16004129389951016,
+      "z": 0.43650282525260414
+     },
+     {
+      "bin": "90%–100%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     }
+    ],
+    "calibration_ok": true,
+    "params": {},
+    "vs_freq": {
+     "log_loss": {
+      "mean": -0.08626583317652806,
+      "low": -0.15458817915634646,
+      "high": -0.01028957962350585,
+      "p_better": 0.9862,
+      "n": 53
+     },
+     "brier": {
+      "mean": -0.0584426083473972,
+      "low": -0.10701656776506224,
+      "high": -0.005742655301119837,
+      "p_better": 0.9841,
+      "n": 53
+     }
+    }
+   },
+   "freq": {
+    "n": 53,
+    "log_loss": 1.072852937552465,
+    "brier": 0.6460616461339914,
+    "calibration": [
+     {
+      "bin": "0%–10%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "10%–20%",
+      "n": 53,
+      "p_mean": 0.17547920430638084,
+      "freq": 0.24528301886792453,
+      "gap": 0.06980381456154369,
+      "z": 1.3359907641688926
+     },
+     {
+      "bin": "20%–30%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "30%–40%",
+      "n": 53,
+      "p_mean": 0.3129240369008535,
+      "freq": 0.2830188679245283,
+      "gap": -0.029905168976325225,
+      "z": -0.46952892919737294
+     },
+     {
+      "bin": "40%–50%",
+      "n": 3,
+      "p_mean": 0.4969696969696969,
+      "freq": 0.3333333333333333,
+      "gap": -0.16363636363636358,
+      "z": -0.5668634023780572
+     },
+     {
+      "bin": "50%–60%",
+      "n": 50,
+      "p_mean": 0.5124743825021497,
+      "freq": 0.48,
+      "gap": -0.032474382502149735,
+      "z": -0.4594001186035233
+     },
+     {
+      "bin": "60%–70%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "70%–80%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "80%–90%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     },
+     {
+      "bin": "90%–100%",
+      "n": 0,
+      "p_mean": null,
+      "freq": null,
+      "gap": null,
+      "z": null
+     }
+    ],
+    "calibration_ok": true,
+    "params": {},
+    "vs_naive": {
+     "log_loss": {
+      "mean": 0.08626583317652806,
+      "low": 0.010289579623505843,
+      "high": 0.15458817915634646,
+      "p_better": 0.0138,
+      "n": 53
+     },
+     "brier": {
+      "mean": 0.0584426083473972,
+      "low": 0.005742655301119828,
+      "high": 0.10701656776506224,
+      "p_better": 0.0159,
+      "n": 53
+     }
+    },
+    "vs_naive_cross": {
+     "log_loss": {
+      "mean": 0.08626583317652806,
+      "low": 0.010289579623505843,
+      "high": 0.15458817915634646,
+      "p_better": 0.0138,
+      "n": 53
+     },
+     "brier": {
+      "mean": 0.0584426083473972,
+      "low": 0.005742655301119828,
+      "high": 0.10701656776506224,
+      "p_better": 0.0159,
+      "n": 53
+     }
+    }
+   }
+  }
+ }
+}

@@ -79,18 +79,21 @@ def scramble(df, mask):
     return uefa.add_result(out)
 
 
-def check_cut(dom, euro, kinds, season):
+def check_cut(dom, euro, specs, season):
     """Cambiar los resultados del día D y posteriores no mueve ninguna
-    predicción hasta D incluido; cambiar los anteriores sí la mueve."""
+    predicción hasta D incluido; cambiar los anteriores sí la mueve. `specs`:
+    nombres de enfoque (valores del piloto) o especificaciones completas."""
     days = np.sort(euro.loc[euro["season"] == season, "date"].unique())
     D = pd.Timestamp(days[len(days) // 2])
     base = with_ratings(dom, euro)
     future = with_ratings(scramble(dom, dom["date"] >= D), scramble(euro, euro["date"] >= D))
     past = with_ratings(scramble(dom, dom["date"] < D), scramble(euro, euro["date"] < D))
-    for kind in kinds:
-        a = uefa.walk_forward(spec(kind), dom, base, season)
-        b = uefa.walk_forward(spec(kind), scramble(dom, dom["date"] >= D), future, season)
-        c = uefa.walk_forward(spec(kind), scramble(dom, dom["date"] < D), past, season)
+    for sp in specs:
+        sp = spec(sp) if isinstance(sp, str) else sp
+        kind = sp["kind"]
+        a = uefa.walk_forward(sp, dom, base, season)
+        b = uefa.walk_forward(sp, scramble(dom, dom["date"] >= D), future, season)
+        c = uefa.walk_forward(sp, scramble(dom, dom["date"] < D), past, season)
         upto, on = a["date"] <= D, a["date"] == D
         assert on.any() and (a["date"] > D).any()
         np.testing.assert_array_equal(a.loc[upto, P], b.loc[upto, P], err_msg=kind)
@@ -99,6 +102,19 @@ def check_cut(dom, euro, kinds, season):
 
 def test_cada_prediccion_usa_solo_dias_anteriores(sim):
     check_cut(*sim, KINDS, 2023)
+
+
+def chosen_spec():
+    if not run_uefa.SELECTION_FILE.exists():
+        pytest.skip("Todavía no existe reports/europa-seleccion.json")
+    sel = json.loads(run_uefa.SELECTION_FILE.read_text(encoding="utf-8"))
+    return {"kind": sel["kind"], "params": sel["params"]}
+
+
+def test_enfoque_elegido_usa_solo_dias_anteriores(sim):
+    """El enfoque y los parámetros de europa-seleccion.json, más la referencia
+    ingenua y la de frecuencia contra las que se compara en la prueba final."""
+    check_cut(*sim, [chosen_spec(), {"kind": "naive"}, {"kind": "freq"}], 2023)
 
 
 # ------------------------------------------------------------------- modelos
@@ -138,7 +154,7 @@ def test_recupera_la_fuerza_de_las_ligas():
     for lg, s in TRUE_S.items():
         assert abs(got[lg]["s"] - s) < 0.15 and abs(got[lg]["joint"] - s) < 0.15
     assert got[39]["elo"] > got[61]["elo"]
-    m = run_uefa.evaluate(dom, e, [spec(k) for k in run_uefa.GRIDS], [2024], 1)["models"]
+    m = run_uefa.evaluate(dom, e, [spec(k) for k in run_uefa.GRIDS], [2024], 1)[0]["models"]
     assert all(m[k]["vs_naive"]["log_loss"]["high"] < 0 for k in run_uefa.GRIDS)
 
 
@@ -167,45 +183,124 @@ def test_fases():
 
 
 # ------------------------------------------------------------------ protocolo
-EXTRAS = {"stats": set(), "odds": [], "odds_endpoints": []}
+EXTRAS = {"stats": set(), "odds": [], "euro_odds": [], "odds_endpoints": [], "odds_last": None}
+SMALL = {"ajuste": {"mode": ["unica"], "xi": [0.0], "ridge": [5.0, 60.0]},
+         "conjunto": {"league_ridge": [20.0]}, "elo": {"k_league": [0.0, 10.0]}}
 
 
-def test_sin_datos_de_seleccion_no_se_toca_la_prueba_final(monkeypatch):
-    dom, eu = simulate((2022, 2023, 2024, 2025, 2026), n_euro=40)
-    seen = []
-    real = run_uefa.walk_forward
-    monkeypatch.setattr(run_uefa, "walk_forward", lambda s, d, e, y: (seen.append(y), real(s, d, e, y))[1])
-    r = run_uefa.study(dom, eu, EXTRAS, DC, 1)  # 40 partidos por temporada: faltan
-    assert r["status"] == "sin_datos" and "final" not in r and "selection" not in r
-    assert set(seen) == {2026}
-    assert r["cost"] == {"leagues": 3, "fixtures": 9, "total": 12}
-
-
-def test_con_datos_hace_seleccion_y_final_una_sola_vez(monkeypatch):
-    from uefa_report import build_report
-
-    dom, eu = simulate((2022, 2023, 2024, 2025), n_euro=110, seed=3)
+@pytest.fixture
+def files(tmp_path, monkeypatch):
+    """Archivos del estudio en una carpeta temporal y una rejilla pequeña."""
+    for name in ("SELECTION_FILE", "FINAL_FILE", "SEEN_FILE", "OUT_JSON", "OUT_MD"):
+        monkeypatch.setattr(run_uefa, name, tmp_path / getattr(run_uefa, name).name)
+    monkeypatch.setattr(run_uefa, "REPORTS", tmp_path)
+    monkeypatch.setattr(run_uefa, "GRIDS", SMALL)
     monkeypatch.setattr(run_uefa, "EXPECTED_MAIN", {(2, s): 110 for s in range(2022, 2026)})
-    monkeypatch.setattr(run_uefa, "GRIDS", {"ajuste": {"mode": ["unica"], "xi": [0.0], "ridge": [5.0, 60.0]},
-                                            "conjunto": {"league_ridge": [20.0]}, "elo": {"k_league": [0.0, 10.0]}})
+    return tmp_path
+
+
+@pytest.fixture(scope="module")
+def sim5():
+    """2022/23 a 2026/27 simuladas; 2026/27 con partidos «del piloto»."""
+    dom, eu = simulate((2022, 2023, 2024, 2025, 2026), n_euro=110, seed=3)
+    return dom, eu
+
+
+def spy_on(monkeypatch):
     calls = []
     real = run_uefa.walk_forward
 
     def spy(s, d, e, y):
-        calls.append(y)
-        assert e["season"].max() <= max(y, 2024) and d["season"].max() <= max(y, 2024)
+        calls.append((s["kind"], y, int(e["season"].max()), int(d["season"].max())))
         return real(s, d, e, y)
 
     monkeypatch.setattr(run_uefa, "walk_forward", spy)
+    return calls
+
+
+def pilot_n(eu):
+    return len(run_uefa.seen_matches(eu))
+
+
+def test_prueba_final_se_niega_sin_seleccion(files, sim5, monkeypatch):
+    calls = spy_on(monkeypatch)
+    with pytest.raises(SystemExit, match="europa-seleccion.json"):
+        run_uefa.study(*sim5, EXTRAS, DC, 1, prueba_final=True)
+    with pytest.raises(SystemExit, match="europa-seleccion.json"):
+        run_uefa.run_final(*sim5, 1, False)
+    assert not calls and not run_uefa.FINAL_FILE.exists()
+
+
+def test_seleccion_se_guarda_antes_y_la_prueba_final_corre_una_vez(files, sim5, monkeypatch):
+    from uefa_report import build_report
+
+    dom, eu = sim5
+    monkeypatch.setattr(run_uefa, "PILOT_N", pilot_n(eu))
+    calls = spy_on(monkeypatch)
+    order = []
+    real_final = run_uefa.final_test
+    monkeypatch.setattr(run_uefa, "final_test", lambda *a: (order.append(run_uefa.SELECTION_FILE.exists()), real_final(*a))[1])
     r = run_uefa.study(dom, eu, EXTRAS, DC, 1)
-    first = calls.index(2025)
-    assert set(calls[:first]) == {2023, 2024} and set(calls[first:]) == {2025}  # selección primero
-    assert r["status"] == "evaluado" and r["final"]["verdict"]["conclusive_n"]
-    r = json.loads(json.dumps(r, default=run_uefa._json_default))
+    assert order == [True]  # la selección ya estaba en disco cuando empezó la prueba final
+    first = next(i for i, c in enumerate(calls) if c[1] == 2025)
+    assert {c[1] for c in calls[:first]} == {2023, 2024} and all(c[2] <= 2024 and c[3] <= 2024 for c in calls[:first])
+    final_calls = calls[first:]
+    sel = json.loads(run_uefa.SELECTION_FILE.read_text(encoding="utf-8"))
+    assert {c[0] for c in final_calls} == {sel["kind"], "naive", "freq"}  # solo el elegido y las referencias
+    assert all(c[1] == 2025 and c[2] <= 2025 and c[3] <= 2025 for c in final_calls)
+    assert not any(c[1] == 2026 or c[2] == 2026 for c in calls)  # 2026/27 nunca entra a un modelo
+    fin = json.loads(run_uefa.FINAL_FILE.read_text(encoding="utf-8"))
+    assert fin["selection"]["hash"] == sel["hash"] and fin["selection"]["params"] == sel["params"]
+    assert len(fin["predictions"]) == fin["n"] and {"modelo_p_home", "ingenua_p_home", "frecuencia_p_home"} <= set(fin["predictions"][0])
+    assert fin["decision"]["decision"] in ("PASA", "REPRUEBA", "NO CONCLUYE")
+    assert "Decisión" in build_report(json.loads(json.dumps(r, default=run_uefa._json_default)))
+
+    # segunda corrida: ni selección ni prueba final
     calls.clear()
-    again = run_uefa.study(dom, eu, EXTRAS, DC, 1, prev=r)
-    assert not calls and again["final"] == r["final"]
-    assert "Prueba final" in build_report({**r, "seconds": 1})
+    again = run_uefa.study(dom, eu, EXTRAS, DC, 1)
+    assert not [c for c in calls if c[1] in (2023, 2024, 2025)] and again["final"]["created_at"] == fin["created_at"]
+    with pytest.raises(SystemExit, match="repetir-prueba-final"):
+        run_uefa.study(dom, eu, EXTRAS, DC, 1, prueba_final=True)
+    assert not calls
+    # repetirla exige la opción explícita y deja constancia
+    run_uefa.study(dom, eu, EXTRAS, DC, 1, repetir=True)
+    assert json.loads(run_uefa.FINAL_FILE.read_text(encoding="utf-8"))["repeated_from"] == fin["created_at"]
+
+
+def test_prueba_final_rechaza_parametros_alterados(files, sim5, monkeypatch):
+    dom, eu = sim5
+    monkeypatch.setattr(run_uefa, "PILOT_N", pilot_n(eu))
+    run_uefa.study(dom, eu, EXTRAS, DC, 1, seleccion=True)
+    assert run_uefa.SELECTION_FILE.exists() and not run_uefa.FINAL_FILE.exists()
+    sel = json.loads(run_uefa.SELECTION_FILE.read_text(encoding="utf-8"))
+    sel["params"] = {**sel["params"], "zzz": 1}
+    run_uefa.SELECTION_FILE.write_text(json.dumps(sel), encoding="utf-8")
+    with pytest.raises(SystemExit, match="hash"):
+        run_uefa.study(dom, eu, EXTRAS, DC, 1, prueba_final=True)
+    assert not run_uefa.FINAL_FILE.exists()
+
+
+def test_partidos_vistos_no_se_reescriben(files, sim5, monkeypatch):
+    dom, eu = sim5
+    n = pilot_n(eu)
+    monkeypatch.setattr(run_uefa, "PILOT_N", n + 1)
+    with pytest.raises(SystemExit, match="esperaba"):
+        run_uefa.record_seen(eu, None)
+    monkeypatch.setattr(run_uefa, "PILOT_N", n)
+    first = run_uefa.record_seen(eu, {"n": n})
+    assert first["n"] == n and len(first["fixture_ids"]) == n
+    assert run_uefa.record_seen(eu, None)["created_at"] == first["created_at"]
+    assert run_uefa.model_data(dom, eu, DC)["season"].max() == 2025  # 2026/27 no entra a los modelos
+
+
+def test_regla_de_decision():
+    def m(low, high, ok=True):
+        return {"vs_naive": {"log_loss": {"mean": (low + high) / 2, "low": low, "high": high}},
+                "vs_freq": {"log_loss": {"high": -1}}, "calibration_ok": ok, "n": 113}
+    assert run_uefa.decision(m(-0.05, -0.01))["decision"] == "PASA"
+    assert run_uefa.decision(m(-0.05, -0.01, ok=False))["decision"] == "NO CONCLUYE"
+    assert run_uefa.decision(m(0.01, 0.05))["decision"] == "REPRUEBA"
+    assert run_uefa.decision(m(-0.05, 0.02))["decision"] == "NO CONCLUYE"
 
 
 def test_el_servicio_no_usa_el_estudio():
@@ -224,8 +319,12 @@ def _db() -> bool:
 
 @pytest.mark.skipif(not _db(), reason="MySQL no disponible (revisa .env)")
 def test_corte_con_datos_reales():
-    """En 2026/27 (2025/26 está reservada para la prueba final)."""
+    """En 2024/25, temporada de selección: no se predice ningún partido de
+    2026/27 (los vistos por el piloto y los nuevos quedan fuera)."""
     dom, eu = uefa.load_uefa()
     dc = json.loads(PARAMS_EUROPE_FILE.read_text(encoding="utf-8"))["dixon_coles"]
     assert dc == DC
-    check_cut(dom, uefa.ours_finished(eu), KINDS, 2026)
+    euro = uefa.ours_finished(eu)
+    euro = euro[euro["season"] <= 2024].reset_index(drop=True)
+    specs = KINDS + ([chosen_spec()] if run_uefa.SELECTION_FILE.exists() else [])
+    check_cut(dom[dom["season"] <= 2024].reset_index(drop=True), euro, specs, 2024)

@@ -46,7 +46,8 @@ python run_desempeno.py --regenerar  # rehace las regeneradas (Liga MX 2023 y 20
 python run_escenarios.py   # escribe reports/escenarios-validacion.md y .json (≈30 s); reiniciar serve.py después
 
 # Estudio de viabilidad: Champions, Europa League y Conference entre equipos de las cinco ligas (no toca el servicio)
-python run_uefa.py   # escribe reports/europa-viabilidad.md y .json; sin datos de 2022–2024 no evalúa la prueba final
+python run_uefa.py   # europa-viabilidad.md: selección (europa-seleccion.json) y prueba final única (europa-prueba-final.json)
+python run_uefa.py --seleccion   # recalcula la selección y verifica que coincide; nunca la reemplaza
 
 # Predicción Dixon-Coles de un partido
 python predict.py --equipos
